@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dierennetwerk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: vaste zijbalk links met organisatie en rol, werkruimte rechts; details in een schuifpaneel */
+  --bg:#f3f6f4; --surface:#ffffff; --ink:#14231b; --muted:#56695e; --line:#dae3dd;
+  --brand:#1d5a3c; --accent:#f2b705; --accent-ink:#1a1400;
+  --ok:#1f7a4d; --warn:#9a5c00; --crit:#b4232c; --info:#2459a8;
+  --ok-bg:#e3f3ea; --warn-bg:#fdf0d9; --crit-bg:#fbe4e5; --info-bg:#e4ecf8; --neutral-bg:#ebf0ec;
+  --water:#d6e6f2; --side:#174a32; --side-ink:#e4f1e9; --side-muted:#9cc0ab;
+  --display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1612; --surface:#16211b; --ink:#e5efe9; --muted:#97ab9f; --line:#273a30;
+    --brand:#8fd1ae; --accent:#f2b705; --accent-ink:#1a1400;
+    --ok:#5cc58e; --warn:#f0a64a; --crit:#f17a80; --info:#82aef0;
+    --ok-bg:#163526; --warn-bg:#3a2a12; --crit-bg:#3d1a1d; --info-bg:#192c4a; --neutral-bg:#1f2d25;
+    --water:#142838; --side:#0a1510; --side-ink:#dcebe2; --side-muted:#7f9a8a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1612; --surface:#16211b; --ink:#e5efe9; --muted:#97ab9f; --line:#273a30;
+  --brand:#8fd1ae; --accent:#f2b705; --accent-ink:#1a1400;
+  --ok:#5cc58e; --warn:#f0a64a; --crit:#f17a80; --info:#82aef0;
+  --ok-bg:#163526; --warn-bg:#3a2a12; --crit-bg:#3d1a1d; --info-bg:#192c4a; --neutral-bg:#1f2d25;
+  --water:#142838; --side:#0a1510; --side-ink:#dcebe2; --side-muted:#7f9a8a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+a{color:var(--info)}
+.app{display:grid;grid-template-columns:248px 1fr;height:100%}
+aside{background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;padding:16px 12px;gap:14px;overflow-y:auto}
+.logo{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.01em;display:flex;align-items:center;gap:8px;padding:0 6px}
+.logo .mark{width:30px;height:30px;flex:none;border-radius:6px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.ctx{display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.ctx label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--side-muted)}
+.ctx select{font:inherit;font-size:13px;width:100%;padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:var(--side-ink)}
+.ctx select option{color:#14231b;background:#fff}
+nav{display:flex;flex-direction:column;gap:1px}
+nav a{color:var(--side-ink);text-decoration:none;padding:7px 10px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.07)}
+nav a.on{background:rgba(242,183,5,.16);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+nav .cnt{font-size:12px;color:var(--side-muted);font-variant-numeric:tabular-nums}
+nav .sep{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--side-muted);padding:12px 10px 3px}
+.proto{margin-top:auto;font-size:12px;color:var(--side-muted);padding:10px;border:1px dashed rgba(255,255,255,.22);border-radius:6px;line-height:1.4}
+main{overflow-y:auto;padding:22px 28px 60px;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.head .actions{display:flex;gap:8px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:600;font-size:32px;margin:0;line-height:1.1;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:70ch}
+h2{font-family:var(--display);font-weight:600;font-size:21px;margin:0 0 10px;text-wrap:balance}
+h3{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.green{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn.big{padding:14px 18px;font-size:17px;width:100%;justify-content:center}
+.btn.danger{color:var(--crit)}
+.btn.armed{background:var(--crit);border-color:var(--crit);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.search,.inp{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.search{min-width:240px;flex:0 1 320px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:4px 11px;border-radius:999px;cursor:pointer}
+.chip.on{background:var(--brand);color:var(--surface);border-color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+table.click tbody tr{cursor:pointer}
+table.click tbody tr:hover td{background:var(--neutral-bg)}
+td.num,th.num{text-align:right}
+tfoot td{font-weight:600;border-top:2px solid var(--line)}
+.id{font-family:var(--display);font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--neutral-bg);color:var(--ink);white-space:nowrap;margin:1px 2px 1px 0}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.crit{background:var(--crit-bg);color:var(--crit)}
+.pill.info{background:var(--info-bg);color:var(--info)}
+.pill.brand{background:var(--brand);color:var(--surface)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.tile{padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile:hover{border-color:var(--muted)}
+.tile .n{font-family:var(--display);font-size:38px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.tile .l{color:var(--muted);font-size:14px;margin-top:4px}
+.tile.alert{box-shadow:inset 4px 0 0 var(--crit)}
+.tile.warnline{box-shadow:inset 4px 0 0 var(--warn)}
+.tile.static{cursor:default}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.pad{padding:16px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.linked{display:flex;flex-direction:column;gap:6px}
+.linked button,.ext{text-align:left;font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.linked button{cursor:pointer}
+.linked button:hover{border-color:var(--muted)}
+.match{border-left:4px solid var(--accent)!important}
+.ext{border-style:dashed}
+.note{font-size:13px;color:var(--muted);background:var(--neutral-bg);border-radius:6px;padding:8px 10px;line-height:1.45;margin:0}
+.note.priv,.note.warn{background:var(--warn-bg);color:var(--warn)}
+.note.info{background:var(--info-bg);color:var(--info)}
+.note.ok{background:var(--ok-bg);color:var(--ok)}
+.note.crit{background:var(--crit-bg);color:var(--crit)}
+.scrim{position:fixed;inset:0;background:rgba(8,16,12,.45);display:none;z-index:10}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(680px,100%);background:var(--bg);z-index:11;transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.2)}
+.drawer.open{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer,aside{transition:none!important}}
+.dhead{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface)}
+.dhead h2{margin:0}
+.dbody{padding:18px 20px;overflow-y:auto;flex:1}
+.dfoot{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--surface);flex-wrap:wrap}
+.dfoot .left{margin-right:auto}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field>label,.flabel{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%}
+.field textarea{min-height:76px;resize:vertical}
+.field.check{flex-direction:row;align-items:center;gap:8px}
+.field.check input,.multi input{width:auto}
+.field.check label{color:var(--ink);font-weight:500;font-size:15px}
+.multi{display:flex;gap:14px;flex-wrap:wrap;padding:6px 0}
+.multi label{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--ink);font-weight:500}
+.fh{font-family:var(--display);font-size:18px;font-weight:600;margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.hint{font-size:13px;color:var(--muted);line-height:1.5}
+.section{margin-top:22px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar>span:first-child{overflow-wrap:anywhere;line-height:1.25}
+.bar{display:grid;grid-template-columns:minmax(110px,190px) 1fr 40px;gap:10px;align-items:center;font-size:14px}
+.bar .track{background:var(--neutral-bg);height:12px;border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--brand);border-radius:3px;display:block}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:30;display:none;max-width:90%}
+.toast.err{background:var(--crit);color:#fff}
+textarea.csv,pre.rep{width:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);white-space:pre-wrap;margin:0}
+textarea.csv{min-height:260px}
+.menu-btn{display:none;margin-bottom:8px}
+/* login */
+.login{position:fixed;inset:0;overflow-y:auto;color:#fff;background:#0f2b22;z-index:5}
+.login[hidden],.app[hidden]{display:none}
+.lg-bg{position:fixed;inset:0;width:100%;height:100%;display:block}
+.lg-wrap{position:relative;min-height:100%;display:flex;flex-direction:column}
+.lg-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 28px}
+.lg-brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.01em;color:#fff;text-decoration:none}
+.lg-brand .mark{width:36px;height:36px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.lg-top nav{display:flex;flex-direction:row;gap:8px}
+.lg-link{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 16px;cursor:pointer;backdrop-filter:blur(4px)}
+.lg-link:hover{background:rgba(255,255,255,.22)}
+.lg-mid{flex:1;display:grid;place-items:center;padding:16px}
+.lg-card{width:min(420px,100%);background:var(--surface);color:var(--ink);border-radius:14px;padding:28px 28px 22px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px}
+.lg-card h1{font-size:34px;margin:0 0 4px}
+.lg-card .sub{margin:0}
+.pw{position:relative}
+.pw input{padding-right:84px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--info);cursor:pointer;padding:4px 8px}
+.lg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.lg-row label{display:flex;gap:6px;align-items:center}
+.linkbtn{font:inherit;font-size:14px;border:0;background:none;color:var(--info);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+.lg-err{display:none}
+.lg-err.on{display:block}
+.demo{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.demo summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.demo .linked{margin-top:8px}
+.demo .linked button{justify-content:space-between}
+.lg-pub{width:min(420px,100%);margin-top:14px;background:rgba(10,24,17,.55);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45;backdrop-filter:blur(6px);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lg-pub .lg-link{padding:5px 12px;font-size:13px}
+.lg-foot{padding:14px 28px 18px;font-size:13px;color:rgba(255,255,255,.78);display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.lg-foot button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.usercard{padding:0 6px;display:flex;flex-direction:column;gap:6px}
+.usercard b{font-size:15px}
+.usercard .small{color:var(--side-muted)}
+.sidebtn{font:inherit;font-size:13px;font-weight:600;color:var(--side-ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:5px 10px;cursor:pointer;width:max-content}
+.sidebtn:hover{background:rgba(255,255,255,.16)}
+.asnote{font-size:12px;background:rgba(242,183,5,.18);border-radius:6px;padding:6px 8px;color:#fff}
+.sidelinks{display:flex;gap:12px;padding:0 10px;font-size:13px}
+.sidelinks button{font:inherit;color:var(--side-ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.faq details{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);margin-bottom:8px}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:8px 0 0;color:var(--muted);line-height:1.5}
+@media (max-width:600px){.lg-top{padding:14px 16px}.lg-brand{font-size:22px}.lg-card{padding:22px 18px 18px}}
+.perm td,.perm th{padding:6px 10px;vertical-align:middle}
+.perm tr.grp td{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--neutral-bg);font-weight:600}
+.inp.small{padding:4px 8px;font-size:13px}
+.tag-new{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent);padding:1px 6px;border-radius:4px;margin-left:6px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+.thumbs button{position:absolute;top:4px;right:4px;font-size:11px;padding:1px 6px;border-radius:4px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.tthumb{width:40px;height:40px;object-fit:cover;border-radius:4px;display:block}
+.ph{width:40px;height:40px;border-radius:4px;background:var(--neutral-bg);display:grid;place-items:center;color:var(--muted)}
+/* intake */
+.intake{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.iq{margin-bottom:18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.opt span{font-size:13px;color:var(--muted)}
+.opt:hover{border-color:var(--muted)}
+.opt.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--ok-bg)}
+.sticky{position:sticky;top:0}
+.outcome .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.outcome .row:last-child{border-bottom:0}
+/* kaart */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.map{width:100%;height:auto;max-height:78vh;display:block;background:var(--surface);border-radius:8px}
+.map .land{fill:var(--surface)}
+.map .water{fill:var(--water)}
+.map .canal{stroke:var(--water);stroke-width:7;fill:none}
+.map .pl circle{fill:var(--muted)}
+.map .pl.own circle{fill:var(--brand)}
+.map .pl text{font:12px var(--body);fill:var(--muted)}
+.map .pl.own text{fill:var(--ink);font-weight:600}
+.map .mk{cursor:pointer}
+.map .mk circle,.map .mk rect{stroke:var(--surface);stroke-width:2}
+.map .mk text{font:700 11px var(--body);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map .t-vermist{fill:#c97a00}.map .t-gevonden{fill:#2f6fca}.map .t-opvang{fill:#1f7a4d}.map .t-rit{fill:#4a5a52}.map .t-spoed{fill:#b4232c}.map .t-overig{fill:#6b7b72}
+.map .mk.ext circle{fill:var(--surface)!important;stroke:var(--muted);stroke-width:2;stroke-dasharray:3 2}
+.map .mk.ext text{fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+/* rooster */
+.roster td,.roster th{padding:6px;text-align:left}
+.roster th.dd{width:90px}
+.cellbtn{font:inherit;font-size:13px;width:100%;min-height:62px;text-align:left;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.cellbtn:hover{border-color:var(--muted)}
+.cellbtn.now{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.cellbtn.gap{background:var(--crit-bg);color:var(--crit);border-color:transparent}
+.cellbtn b{font-weight:600}
+/* chauffeur */
+.phone{max-width:460px}
+.ritcard{padding:14px;display:flex;flex-direction:column;gap:10px}
+.ritcard.active{box-shadow:inset 4px 0 0 var(--accent)}
+.ritcard .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+canvas.sig{width:100%;height:160px;background:#fff;border:1px solid var(--line);border-radius:6px;touch-action:none;display:block}
+/* publieke website */
+.web{background:#fbfaf6;color:#1f2a24;border-radius:10px;border:1px solid var(--line);overflow:hidden}
+.web .wh{background:#1d5a3c;color:#fff;padding:18px 22px}
+.web .wh h2{color:#fff;margin:0;font-size:26px}
+.web .wh p{margin:4px 0 0;color:#d6ecdf}
+.web .wb{padding:20px 22px}
+.web .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.web .wc{background:#fff;border:1px solid #e3e0d6;border-radius:8px;overflow:hidden}
+.web .wc .img{aspect-ratio:4/3;background:#eef2ee;display:grid;place-items:center;color:#7c8a82}
+.web .wc .img img{width:100%;height:100%;object-fit:cover}
+.web .wc .t{padding:10px 12px}
+.web .wc b{font-size:16px}
+.web .wc p{margin:4px 0 0;font-size:14px;color:#55625a}
+.web h3{color:#1f2a24}
+@media (max-width:1100px){.intake,.mapwrap{grid-template-columns:1fr}.sticky{position:static}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;inset:0 auto 0 0;width:260px;z-index:12;transform:translateX(-105%);transition:transform .2s ease}
+  aside.open{transform:none}
+  .menu-btn{display:inline-flex}
+  main{padding:16px}
+  .form{grid-template-columns:1fr}
+  .search{min-width:0;flex:1 1 100%}
+  .bar{grid-template-columns:100px 1fr 34px}
+}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden></div>
+<div class="app" id="app" hidden>
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="dhead"><h2 id="dTitle"></h2><button class="btn small" id="dClose" type="button">Sluiten</button></div>
+  <div class="dbody" id="dBody"></div>
+  <div class="dfoot" id="dFoot"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============ constanten ============ */
+const KEY='dierennetwerk-proto-v2', UIKEY='dierennetwerk-ui-v2';
+const TODAY='2026-11-18';
+const MAANDEN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const MAANDEN_L=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const DAGEN=['ma','di','wo','do','vr','za','zo'];
+const SOORTEN=['Kat','Hond','Konijn','Knaagdier','Vogel','Egel','Eend','Zwaan','Vos','Ree','Overig'];
+const BESTEMMING=['Nog bij ons','Eigenaar','Asiel','Dierenarts','Vogelopvang','Egelopvang','Wildopvang','Overleden'];
+const PTYPES=['Particulier','Bedrijf','Dierenarts','Opvang/asiel','Gemeente','Politie'];
+const KANALEN=['Telefoon','Website','Balie','E-mail','Politie/112','Doorgezet'];
+const ROLLEN=['Centralist','Chauffeur','Coördinator'];
+const DAGDELEN=[['dag','Dag','07:00 tot 15:00'],['avond','Avond','15:00 tot 23:00'],['nacht','Nacht','23:00 tot 07:00']];
+const PLAATSEN=[
+ {n:'Purmerend',g:'Purmerend',pc:'1441',lat:52.505,lng:4.958},
+ {n:'Ilpendam',g:'Waterland',pc:'1452',lat:52.463,lng:4.951},
+ {n:'Monnickendam',g:'Waterland',pc:'1141',lat:52.459,lng:5.035},
+ {n:'Broek in Waterland',g:'Waterland',pc:'1151',lat:52.434,lng:4.996},
+ {n:'Edam',g:'Edam-Volendam',pc:'1135',lat:52.513,lng:5.048},
+ {n:'Volendam',g:'Edam-Volendam',pc:'1131',lat:52.495,lng:5.066},
+ {n:'Landsmeer',g:'Landsmeer',pc:'1121',lat:52.431,lng:4.915},
+ {n:'Oostzaan',g:'Oostzaan',pc:'1511',lat:52.439,lng:4.876},
+ {n:'Wormer',g:'Wormerland',pc:'1531',lat:52.500,lng:4.805},
+ {n:'Jisp',g:'Wormerland',pc:'1546',lat:52.525,lng:4.860},
+ {n:'Zaandam',g:'Zaanstad',pc:'1506',lat:52.438,lng:4.826},
+ {n:'Wormerveer',g:'Zaanstad',pc:'1521',lat:52.490,lng:4.787},
+ {n:'Krommenie',g:'Zaanstad',pc:'1561',lat:52.500,lng:4.765},
+ {n:'Hoorn',g:'Hoorn',pc:'1621',lat:52.642,lng:5.060},
+ {n:'Avenhorn',g:'Koggenland',pc:'1633',lat:52.615,lng:4.955}
+];
+const VIEWS={rechten:'Rechten en rollen',overzicht:'Overzicht',intake:'Nieuwe melding',meldingen:'Meldingen',kaart:'Kaart',ritten:'Ritten',chauffeur:'Mijn ritten',dieren:'Dieren',weglopers:'Weglopers',personen:'Personen en bedrijven',dienst:'Dienst en rooster',vrijwilligers:'Vrijwilligers',wagenpark:'Wagenpark',betalingen:'Betalingen',berichten:'Berichten',donateurs:'Donateurs',rapportage:'Rapportage',gemeente:'Gemeente-inzage',landelijk:'Landelijk netwerk',website:'Publieke website',instellingen:'Instellingen'};
+const SECTIONS=[['Werk',['overzicht','intake','meldingen','kaart','ritten','chauffeur','dieren','weglopers','personen']],['Organisatie',['dienst','vrijwilligers','wagenpark','betalingen','berichten','donateurs']],['Netwerk',['landelijk','website']],['Beheer',['rapportage','gemeente','rechten','instellingen']]];
+const MODLABEL={...VIEWS,contact:'Contactgegevens van personen (telefoon, e-mail, adres)'};
+const VIEWONLY=new Set(['overzicht','kaart','landelijk','website','rapportage','gemeente','contact','berichten']);
+const LV={geen:0,bekijken:1,bewerken:2};
+const LVL={geen:'geen toegang',bekijken:'alleen bekijken',bewerken:'bekijken en bewerken'};
+const KMOD={meldingen:'meldingen',ritten:'ritten',dieren:'dieren',weglopers:'weglopers',personen:'personen',donateurs:'donateurs',vrijwilligers:'vrijwilligers',autos:'wagenpark'};
+function defaultRechten(){const all=[...SECTIONS.flatMap(x=>x[1]),'contact'];const mk=f=>Object.fromEntries(all.map(m=>[m,f(m)]));
+ const C={overzicht:'bekijken',intake:'bewerken',meldingen:'bewerken',kaart:'bekijken',ritten:'bewerken',dieren:'bewerken',weglopers:'bewerken',personen:'bewerken',dienst:'bekijken',wagenpark:'bekijken',berichten:'bekijken',landelijk:'bekijken',website:'bekijken',contact:'bekijken'};
+ const Rr={chauffeur:'bewerken',kaart:'bekijken',dieren:'bekijken',weglopers:'bekijken',dienst:'bekijken',contact:'bekijken'};
+ return {rollen:{Centralist:mk(m=>C[m]||'geen'),Chauffeur:mk(m=>Rr[m]||'geen'),'Coördinator':mk(m=>VIEWONLY.has(m)?'bekijken':'bewerken')},overrides:{},log:[]};}
+const LISTVIEWS={meldingen:'meldingen',ritten:'ritten',dieren:'dieren',weglopers:'weglopers',personen:'personen',donateurs:'donateurs',vrijwilligers:'vrijwilligers',wagenpark:'autos'};
+
+/* ============ voorbeelddata ============ */
+function seed(){
+ const W='waterland',Z='zaan',H='hoorn';
+ const s={
+ cfg:{autoInformeren:true,
+  meldingTypes:[
+   {key:'Vermist',actief:true,web:true,locked:false,note:'Komt nu al automatisch vanuit de website binnen.'},
+   {key:'Gevonden',actief:true,web:true,locked:false,nieuw:true,note:'Ook automatisch vanuit de website.'},
+   {key:'Opvang/gebracht',actief:true,web:false,locked:false,note:''},
+   {key:'Ambulancerit',actief:true,web:false,locked:false,note:'Altijd telefonisch, zeker bij spoed.'},
+   {key:'Justitiële opvang',actief:true,web:false,locked:true,note:'Zelden gebruikt. Niet via de website.'},
+   {key:'Verwaarlozing/mishandeling',actief:true,web:false,locked:true,note:'Zelden gebruikt. Melder verwijzen naar de juiste instantie.'},
+   {key:'Informatie/service',actief:true,web:false,locked:true,note:'Zelden gebruikt. Niet via de website.'}],
+  ritCats:[
+   {key:'Spoed',actief:true,note:'Levende huisdieren die met spoed naar een dierenarts moeten.'},
+   {key:'Normaal',actief:true,note:'Levende dieren zonder spoed.'},
+   {key:'Asiel/speciaal',actief:true,note:'Naar asiel, dierenarts of opvang.'},
+   {key:'Besteld/taxi',actief:true,note:'In opdracht van een eigenaar.'},
+   {key:'Kadaver',actief:true,note:'Vervoer van een overleden dier.'},
+   {key:'Transport/intern',actief:false,note:'Wordt niet gebruikt.'},
+   {key:'Rijkswaterstaat',actief:false,note:'Wordt niet gebruikt.'}]},
+ orgs:[
+  {id:W,naam:'Dierenambulance Waterland',kort:'Waterland',telefoon:'0299 00 00 00',gemeenten:['Purmerend','Edam-Volendam','Waterland','Landsmeer','Oostzaan','Wormerland'],postcodes:'1121, 1131-1135, 1141-1154, 1440-1452, 1511, 1531-1546'},
+  {id:Z,naam:'Demo-ambulance Zaan',kort:'Zaan (demo)',telefoon:'075 00 00 00',gemeenten:['Zaanstad'],postcodes:'1500-1509, 1521-1529, 1561-1567'},
+  {id:H,naam:'Demo-ambulance Hoorn',kort:'Hoorn (demo)',telefoon:'0229 00 00 00',gemeenten:['Hoorn','Koggenland'],postcodes:'1620-1636'}],
+ personen:[
+  {id:'P-0001',org:W,naam:'Annemiek Smit',type:'Particulier',telefoon:'06 12 34 50 01',email:'a.smit@voorbeeld.nl',adres:'Gorslaan 12',plaats:'Purmerend',notitie:''},
+  {id:'P-0002',org:W,naam:'Henk Jonker',type:'Particulier',telefoon:'06 12 34 50 02',email:'',adres:'Dijkweg 4',plaats:'Edam',notitie:''},
+  {id:'P-0003',org:W,naam:'Dierenkliniek Weidevenne',type:'Dierenarts',telefoon:'0299 00 00 03',email:'info@kliniek-voorbeeld.nl',adres:'',plaats:'Purmerend',notitie:'Spoedlijn 24/7.'},
+  {id:'P-0004',org:W,naam:'Gemeente Purmerend',type:'Gemeente',telefoon:'14 0299',email:'',adres:'',plaats:'Purmerend',notitie:'Factuur per kwartaal via Mandy.'},
+  {id:'P-0005',org:W,naam:'Sanne Veldman',type:'Particulier',telefoon:'06 12 34 50 05',email:'',adres:'',plaats:'Monnickendam',notitie:''},
+  {id:'P-0006',org:W,naam:'Dierenopvang De Wijde Polder',type:'Opvang/asiel',telefoon:'0299 00 00 06',email:'',adres:'',plaats:'Oostzaan',notitie:''},
+  {id:'P-0007',org:W,naam:'Mohamed Yilmaz',type:'Particulier',telefoon:'06 12 34 50 07',email:'m.yilmaz@voorbeeld.nl',adres:'Kerkstraat 9',plaats:'Landsmeer',notitie:''},
+  {id:'P-0008',org:W,naam:'Ellen de Wit',type:'Particulier',telefoon:'06 12 34 50 08',email:'',adres:'Zeestraat 21',plaats:'Volendam',notitie:''},
+  {id:'P-0009',org:W,naam:'Egelopvang Noord',type:'Opvang/asiel',telefoon:'0299 00 00 09',email:'',adres:'',plaats:'Purmerend',notitie:'Neemt egels aan tot 22:00.'},
+  {id:'P-0010',org:W,naam:'Piet Kramer',type:'Particulier',telefoon:'06 12 34 50 10',email:'',adres:'Dorpsstraat 33',plaats:'Wormer',notitie:''},
+  {id:'P-0101',org:Z,naam:'Kim Bos',type:'Particulier',telefoon:'06 98 76 50 01',email:'',adres:'',plaats:'Wormerveer',notitie:''},
+  {id:'P-0201',org:H,naam:'Jan Pool',type:'Particulier',telefoon:'06 55 44 50 01',email:'',adres:'',plaats:'Hoorn',notitie:''}],
+ dieren:[
+  {id:'D-2026-0101',org:W,soort:'Kat',ras:'Europese korthaar',naam:'',geslacht:'Mannelijk (gecastreerd)',kleur:'Rood-wit',chip:'528140000123456',plaats:'Purmerend',eigenaar:'',opvangIn:'2026-11-14',opvangUit:'',bestemming:'Nog bij ons',publiek:true,fotos:[],omschrijving:'Gevonden onder een auto in Weidevenne. Mager maar alert. Chip niet geregistreerd.'},
+  {id:'D-2026-0102',org:W,soort:'Hond',ras:'Jack Russell',naam:'Bobby',geslacht:'Mannelijk',kleur:'Wit-bruin',chip:'528140000654321',plaats:'Volendam',eigenaar:'P-0008',opvangIn:'2026-11-16',opvangUit:'2026-11-16',bestemming:'Eigenaar',publiek:false,fotos:[],omschrijving:'Aangereden, lichte schaafwonden.'},
+  {id:'D-2026-0103',org:W,soort:'Egel',ras:'',naam:'',geslacht:'Onbekend',kleur:'',chip:'',plaats:'Broek in Waterland',eigenaar:'',opvangIn:'',opvangUit:'',bestemming:'Egelopvang',publiek:false,fotos:[],omschrijving:'Te licht voor de winter, 380 gram.'},
+  {id:'D-2026-0104',org:W,soort:'Kat',ras:'',naam:'',geslacht:'Vrouwelijk',kleur:'Zwart',chip:'',plaats:'Landsmeer',eigenaar:'',opvangIn:'2026-11-09',opvangUit:'',bestemming:'Nog bij ons',publiek:true,fotos:[],omschrijving:'Geen chip. Schuw, eet goed.'},
+  {id:'D-2026-0105',org:W,soort:'Zwaan',ras:'Knobbelzwaan',naam:'',geslacht:'Onbekend',kleur:'Wit',chip:'',plaats:'Monnickendam',eigenaar:'',opvangIn:'',opvangUit:'',bestemming:'Vogelopvang',publiek:false,fotos:[],omschrijving:'Vislijn om poot, losgeknipt.'},
+  {id:'D-2026-0106',org:W,soort:'Konijn',ras:'Vlaamse reus',naam:'',geslacht:'Vrouwelijk',kleur:'Wit',chip:'',plaats:'Oostzaan',eigenaar:'',opvangIn:'2026-11-02',opvangUit:'2026-11-11',bestemming:'Asiel',publiek:false,fotos:[],omschrijving:'Gedumpt in een doos bij de Zuiderweg.'},
+  {id:'D-2026-0107',org:W,soort:'Kat',ras:'',naam:'Saar',geslacht:'Vrouwelijk',kleur:'Cyperse',chip:'528140000777001',plaats:'Purmerend',eigenaar:'',opvangIn:'',opvangUit:'',bestemming:'Overleden',publiek:false,fotos:[],omschrijving:'Langs de N244 gevonden. Chip gelezen, eigenaar ingelicht.'},
+  {id:'D-2026-0108',org:W,soort:'Hond',ras:'Labrador',naam:'',geslacht:'Mannelijk',kleur:'Zwart',chip:'',plaats:'Wormer',eigenaar:'',opvangIn:'2026-11-18',opvangUit:'',bestemming:'Nog bij ons',publiek:true,fotos:[],omschrijving:'Loslopend op parkeerplaats. Geen chip gevonden, nogmaals scannen bij de dierenarts.'},
+  {id:'D-2026-0109',org:W,soort:'Kat',ras:'',naam:'Pluis',geslacht:'Mannelijk',kleur:'Grijs-cyperse',chip:'528140000555222',plaats:'Edam',eigenaar:'P-0002',opvangIn:'2026-10-28',opvangUit:'2026-11-05',bestemming:'Eigenaar',publiek:false,fotos:[],omschrijving:''},
+  {id:'D-2026-0901',org:Z,soort:'Eend',ras:'',naam:'',geslacht:'Onbekend',kleur:'Bruin',chip:'',plaats:'Krommenie',eigenaar:'',opvangIn:'',opvangUit:'',bestemming:'Wildopvang',publiek:false,fotos:[],omschrijving:''}],
+ meldingen:[
+  {id:'M-2026-0418',org:W,type:'Vermist',datum:'2026-11-17',kanaal:'Website',status:'Open',soort:'Kat',kleur:'Rood-wit',chip:'',plaats:'Purmerend',adres:'Gors',melder:'P-0001',dier:'',omschrijving:'Rode kater met witte bef, 4 jaar, gecastreerd en gechipt. Sinds zondag niet thuisgekomen.',actie:''},
+  {id:'M-2026-0419',org:W,type:'Opvang/gebracht',datum:'2026-11-14',kanaal:'Balie',status:'In behandeling',soort:'Kat',kleur:'Rood-wit',chip:'',plaats:'Purmerend',adres:'Weidevenne',melder:'',dier:'D-2026-0101',omschrijving:'Buurtbewoner trof kat aan onder geparkeerde auto.',actie:'Opgehaald, in opvang. Chip gescand maar niet geregistreerd.'},
+  {id:'M-2026-0420',org:W,type:'Ambulancerit',datum:'2026-11-16',kanaal:'Telefoon',status:'Afgerond',soort:'Hond',kleur:'Wit-bruin',chip:'',plaats:'Volendam',adres:'Dijk',melder:'P-0008',dier:'D-2026-0102',omschrijving:'Hond aangereden door fietser.',actie:'Naar dierenarts. Eigenaar via chip gevonden en gebeld.'},
+  {id:'M-2026-0421',org:W,type:'Vermist',datum:'2026-11-15',kanaal:'Website',status:'Open',soort:'Hond',kleur:'Zwart',chip:'',plaats:'Wormer',adres:'Wormerpad',melder:'P-0010',dier:'',omschrijving:'Zwarte labrador Dexter, 6 jaar. Weggelopen tijdens het uitlaten.',actie:''},
+  {id:'M-2026-0422',org:W,type:'Ambulancerit',datum:'2026-11-12',kanaal:'Telefoon',status:'Afgerond',soort:'Egel',kleur:'',chip:'',plaats:'Broek in Waterland',adres:'Eilandweg',melder:'P-0005',dier:'D-2026-0103',omschrijving:'Egel overdag in de tuin, loopt wankel.',actie:'Naar Egelopvang Noord gebracht.'},
+  {id:'M-2026-0423',org:W,type:'Ambulancerit',datum:'2026-11-17',kanaal:'Telefoon',status:'Afgerond',soort:'Zwaan',kleur:'Wit',chip:'',plaats:'Monnickendam',adres:'Gouwzee',melder:'P-0005',dier:'D-2026-0105',omschrijving:'Zwaan verstrikt in vislijn.',actie:'Lijn verwijderd, naar vogelopvang ter controle.'},
+  {id:'M-2026-0424',org:W,type:'Gevonden',datum:'2026-11-18',kanaal:'Website',status:'In behandeling',soort:'Kat',kleur:'Zwart',chip:'',plaats:'Landsmeer',adres:'Kerkstraat',melder:'P-0007',dier:'',omschrijving:'Zwarte kat loopt al dagen rond en zoekt aanloop. Geen halsband.',actie:'Rit gepland om de kat op te halen.'},
+  {id:'M-2026-0425',org:W,type:'Ambulancerit',datum:'2026-11-10',kanaal:'Politie/112',status:'Afgerond',soort:'Kat',kleur:'Cyperse',chip:'',plaats:'Purmerend',adres:'N244',melder:'',dier:'D-2026-0107',omschrijving:'Dode kat langs de weg.',actie:'Kadaver opgehaald, eigenaar via chip ingelicht.'},
+  {id:'M-2026-0426',org:W,type:'Opvang/gebracht',datum:'2026-11-02',kanaal:'Telefoon',status:'Afgerond',soort:'Konijn',kleur:'Wit',chip:'',plaats:'Oostzaan',adres:'Zuiderweg',melder:'',dier:'D-2026-0106',omschrijving:'Konijn in een doos achtergelaten.',actie:'In opvang, daarna naar asiel.'},
+  {id:'M-2026-0427',org:W,type:'Informatie/service',datum:'2026-11-13',kanaal:'Telefoon',status:'Afgerond',soort:'Overig',kleur:'',chip:'',plaats:'Purmerend',adres:'',melder:'P-0001',dier:'',omschrijving:'Vraag over overlast van duiven.',actie:'Doorverwezen naar de gemeente.'},
+  {id:'M-2026-0428',org:W,type:'Vermist',datum:'2026-11-09',kanaal:'Telefoon',status:'Open',soort:'Konijn',kleur:'Wit',chip:'',plaats:'Purmerend',adres:'Overwhere',melder:'',dier:'',omschrijving:'Wit konijn ontsnapt uit de tuin.',actie:''},
+  {id:'M-2026-0429',org:W,type:'Ambulancerit',datum:'2026-11-18',kanaal:'Telefoon',status:'In behandeling',soort:'Hond',kleur:'Zwart',chip:'',plaats:'Wormer',adres:'Parkeerplaats Wormer',melder:'',dier:'D-2026-0108',omschrijving:'Loslopende zwarte labrador op parkeerplaats.',actie:'Opgehaald, eerst langs dierenarts.'},
+  {id:'M-2026-0430',org:W,type:'Ambulancerit',datum:'2026-11-18',kanaal:'Telefoon',status:'In behandeling',soort:'Egel',kleur:'',chip:'',plaats:'Ilpendam',adres:'Dorpsstraat',melder:'P-0005',dier:'',omschrijving:'Egel met vishaakje in de tuin.',actie:'Chauffeur onderweg.'},
+  {id:'M-2026-0907',org:Z,type:'Gevonden',datum:'2026-11-11',kanaal:'Website',status:'Open',soort:'Konijn',kleur:'Wit',chip:'',plaats:'Zaandam',adres:'Volkstuinen Zuid',melder:'',dier:'',omschrijving:'Wit konijn zit al dagen in een volkstuin.',actie:''},
+  {id:'M-2026-0908',org:Z,type:'Vermist',datum:'2026-11-16',kanaal:'Website',status:'Open',soort:'Kat',kleur:'Zwart',chip:'',plaats:'Wormerveer',adres:'',melder:'P-0101',dier:'',omschrijving:'Zwarte poes, schuw, geen chip.',actie:''},
+  {id:'M-2026-0909',org:Z,type:'Ambulancerit',datum:'2026-11-17',kanaal:'Telefoon',status:'Afgerond',soort:'Eend',kleur:'Bruin',chip:'',plaats:'Krommenie',adres:'',melder:'',dier:'D-2026-0901',omschrijving:'Eend met gebroken vleugel.',actie:'Naar wildopvang.'},
+  {id:'M-2026-0951',org:H,type:'Vermist',datum:'2026-11-14',kanaal:'Telefoon',status:'Open',soort:'Hond',kleur:'Bruin',chip:'',plaats:'Hoorn',adres:'',melder:'P-0201',dier:'',omschrijving:'Bruine teckel, luistert naar Max.',actie:''},
+  {id:'M-2026-0952',org:H,type:'Ambulancerit',datum:'2026-11-12',kanaal:'Telefoon',status:'Afgerond',soort:'Kat',kleur:'',chip:'',plaats:'Avenhorn',adres:'',melder:'',dier:'',omschrijving:'Kat in de sloot.',actie:'Uit het water gehaald.'}],
+ vrijwilligers:[
+  {id:'V01',org:W,naam:'Kees de Boer',rollen:['Chauffeur'],telefoon:'06 20 00 00 01',email:'',rijbewijsTot:'2031-04-01',cursussen:'Vangen en hanteren, EHBO voor dieren',actief:true},
+  {id:'V02',org:W,naam:'Fatima el Amrani',rollen:['Chauffeur'],telefoon:'06 20 00 00 02',email:'',rijbewijsTot:'2027-01-10',cursussen:'Vangen en hanteren',actief:true},
+  {id:'V03',org:W,naam:'Joost Visser',rollen:['Chauffeur'],telefoon:'06 20 00 00 03',email:'',rijbewijsTot:'2029-08-20',cursussen:'Vangen en hanteren, Wilde dieren',actief:true},
+  {id:'V04',org:W,naam:'Marloes Kok',rollen:['Chauffeur','Centralist'],telefoon:'06 20 00 00 04',email:'',rijbewijsTot:'2030-02-14',cursussen:'Centralistentraining',actief:true},
+  {id:'V05',org:W,naam:'Ruud Bakker',rollen:['Chauffeur'],telefoon:'06 20 00 00 05',email:'',rijbewijsTot:'2028-06-30',cursussen:'',actief:true},
+  {id:'V06',org:W,naam:'Eva Dijkstra',rollen:['Centralist'],telefoon:'06 20 00 00 06',email:'',rijbewijsTot:'',cursussen:'Centralistentraining',actief:true},
+  {id:'V07',org:W,naam:'Mandy',rollen:['Coördinator'],telefoon:'06 20 00 00 07',email:'',rijbewijsTot:'',cursussen:'',actief:true},
+  {id:'V08',org:W,naam:'Thijs Jansen',rollen:['Centralist'],telefoon:'06 20 00 00 08',email:'',rijbewijsTot:'',cursussen:'',actief:true},
+  {id:'V09',org:W,naam:'Sang',rollen:['Coördinator'],telefoon:'06 20 00 00 09',email:'',rijbewijsTot:'',cursussen:'',actief:true},
+  {id:'V21',org:Z,naam:'Chauffeur Zaan (demo)',rollen:['Chauffeur'],telefoon:'',email:'',rijbewijsTot:'2030-01-01',cursussen:'',actief:true},
+  {id:'V31',org:H,naam:'Chauffeur Hoorn (demo)',rollen:['Chauffeur'],telefoon:'',email:'',rijbewijsTot:'2030-01-01',cursussen:'',actief:true}],
+ autos:[
+  {id:'A1',org:W,naam:'Ambulance 1',kenteken:'VZ-123-X',kmStand:148230,apk:'2027-03-12',onderhoud:'2026-12-01',status:'Beschikbaar',notitie:'VW Crafter met koelvak.',schades:[{datum:'2026-09-02',omschrijving:'Kras op rechter schuifdeur.'}]},
+  {id:'A2',org:W,naam:'Ambulance 2',kenteken:'VZ-456-B',kmStand:96410,apk:'2026-12-05',onderhoud:'2027-01-15',status:'Beschikbaar',notitie:'Ford Transit.',schades:[]},
+  {id:'A3',org:W,naam:'Reservewagen',kenteken:'VD-789-K',kmStand:212880,apk:'2027-06-30',onderhoud:'2026-11-20',status:'In onderhoud',notitie:'',schades:[{datum:'2026-11-10',omschrijving:'Remmen piepen, staat bij de garage.'}]},
+  {id:'A8',org:H,naam:'Ambulance Hoorn',kenteken:'',kmStand:50000,apk:'2027-05-01',onderhoud:'2027-02-01',status:'Beschikbaar',notitie:'',schades:[]},
+  {id:'A9',org:Z,naam:'Ambulance Zaan',kenteken:'',kmStand:70000,apk:'2027-05-01',onderhoud:'2027-02-01',status:'Beschikbaar',notitie:'',schades:[]}],
+ ritten:[
+  {id:'R-2026-0231',org:W,categorie:'Normaal',status:'Afgerond',datum:'2026-11-14',tijd:'10:20',eind:'10:55',chauffeur:'V03',auto:'A1',van:'Weidevenne, Purmerend',naar:'Opvang post',gemeente:'Purmerend',km:6,melding:'M-2026-0419',dier:'D-2026-0101',eigenaar:''},
+  {id:'R-2026-0232',org:W,categorie:'Spoed',status:'Afgerond',datum:'2026-11-16',tijd:'08:05',eind:'08:50',chauffeur:'V02',auto:'A2',van:'Dijk, Volendam',naar:'Dierenkliniek Weidevenne',gemeente:'Edam-Volendam',km:18,melding:'M-2026-0420',dier:'D-2026-0102',eigenaar:'P-0008',kostenEigenaar:65,betaald:true},
+  {id:'R-2026-0233',org:W,categorie:'Normaal',status:'Afgerond',datum:'2026-11-12',tijd:'16:40',eind:'17:30',chauffeur:'V01',auto:'A1',van:'Broek in Waterland',naar:'Egelopvang Noord',gemeente:'Waterland',km:11,melding:'M-2026-0422',dier:'D-2026-0103',eigenaar:''},
+  {id:'R-2026-0234',org:W,categorie:'Normaal',status:'Afgerond',datum:'2026-11-17',tijd:'13:15',eind:'14:20',chauffeur:'V04',auto:'A2',van:'Gouwzee, Monnickendam',naar:'Vogelopvang',gemeente:'Waterland',km:24,melding:'M-2026-0423',dier:'D-2026-0105',eigenaar:''},
+  {id:'R-2026-0235',org:W,categorie:'Kadaver',status:'Afgerond',datum:'2026-11-10',tijd:'21:50',eind:'22:20',chauffeur:'V05',auto:'A1',van:'N244',naar:'Opvang post (koeling)',gemeente:'Purmerend',km:9,melding:'M-2026-0425',dier:'D-2026-0107',eigenaar:''},
+  {id:'R-2026-0236',org:W,categorie:'Asiel/speciaal',status:'Afgerond',datum:'2026-11-11',tijd:'11:00',eind:'11:45',chauffeur:'V01',auto:'A2',van:'Opvang post',naar:'Dierenopvang De Wijde Polder',gemeente:'Oostzaan',km:14,melding:'M-2026-0426',dier:'D-2026-0106',eigenaar:''},
+  {id:'R-2026-0237',org:W,categorie:'Besteld/taxi',status:'Afgerond',datum:'2026-11-13',tijd:'09:30',eind:'11:05',chauffeur:'V02',auto:'A1',van:'Dijkweg 4, Edam',naar:'Dierenkliniek Weidevenne',gemeente:'Edam-Volendam',km:32,melding:'',dier:'',eigenaar:'P-0002',kostenEigenaar:45,notitie:'Retour om 11:00.'},
+  {id:'R-2026-0238',org:W,categorie:'Spoed',status:'Afgerond',datum:'2026-11-18',tijd:'07:40',eind:'08:25',chauffeur:'V03',auto:'A2',van:'Parkeerplaats Wormer',naar:'Dierenkliniek Weidevenne',gemeente:'Wormerland',km:15,melding:'M-2026-0429',dier:'D-2026-0108',eigenaar:'',kostenEigenaar:85,notitie:'Eigenaar nog onbekend.'},
+  {id:'R-2026-0239',org:W,categorie:'Normaal',status:'Afgerond',datum:'2026-11-05',tijd:'18:25',eind:'19:30',chauffeur:'V05',auto:'A1',van:'Kerkstraat 9, Landsmeer',naar:'Kerkstraat 9, Landsmeer',gemeente:'Landsmeer',km:20,melding:'',dier:'',eigenaar:'P-0007',kostenEigenaar:75,verwijtbaar:true,notitie:'Kat bevrijd uit afgesloten schuur. Bewoner was gewaarschuwd.'},
+  {id:'R-2026-0240',org:W,categorie:'Normaal',status:'Gepland',datum:'2026-11-18',tijd:'18:30',chauffeur:'V03',auto:'A1',van:'Kerkstraat, Landsmeer',naar:'Opvang post',gemeente:'Landsmeer',km:0,melding:'M-2026-0424',dier:'',eigenaar:'',factuurGemeente:true},
+  {id:'R-2026-0241',org:W,categorie:'Normaal',status:'Onderweg',datum:'2026-11-18',tijd:'17:45',chauffeur:'V02',auto:'A2',van:'Dorpsstraat, Ilpendam',naar:'Egelopvang Noord',gemeente:'Waterland',km:0,kmStart:96410,melding:'M-2026-0430',dier:'',eigenaar:'',factuurGemeente:true},
+  {id:'R-2026-0901',org:Z,categorie:'Normaal',status:'Afgerond',datum:'2026-11-17',tijd:'12:00',chauffeur:'V21',auto:'A9',van:'Krommenie',naar:'Wildopvang',gemeente:'Zaanstad',km:12,melding:'M-2026-0909',dier:'D-2026-0901',eigenaar:'',factuurGemeente:true},
+  {id:'R-2026-0902',org:Z,categorie:'Kadaver',status:'Afgerond',datum:'2026-11-08',tijd:'09:00',chauffeur:'V21',auto:'A9',van:'Zaandam',naar:'Post',gemeente:'Zaanstad',km:7,melding:'',dier:'',eigenaar:'',factuurGemeente:true},
+  {id:'R-2026-0951',org:H,categorie:'Normaal',status:'Afgerond',datum:'2026-11-12',tijd:'15:00',chauffeur:'V31',auto:'A8',van:'Avenhorn',naar:'Post',gemeente:'Koggenland',km:16,melding:'M-2026-0952',dier:'',eigenaar:'',factuurGemeente:true},
+  {id:'R-2026-0952',org:H,categorie:'Spoed',status:'Afgerond',datum:'2026-11-03',tijd:'20:10',chauffeur:'V31',auto:'A8',van:'Hoorn',naar:'Dierenarts',gemeente:'Hoorn',km:9,melding:'',dier:'',eigenaar:'',kostenEigenaar:70,betaald:true}],
+ weglopers:[
+  {id:'W-001',org:W,naam:'Tijger',soort:'Kat',gemeente:'Purmerend',wijk:'Centrum',omschrijving:'Rode kater, loopt dagelijks de bibliotheek in.',eigenaar:'P-0001',meldingen:7,opWebsite:true,advies:'Niet uitrukken. Eigenaar weet ervan.'},
+  {id:'W-002',org:W,naam:'Snoes',soort:'Kat',gemeente:'Edam-Volendam',wijk:'Zeestraat',omschrijving:'Slaapt zo diep in de voortuin dat mensen denken dat ze overleden is.',eigenaar:'P-0008',meldingen:4,opWebsite:false,advies:'Melder geruststellen, eventueel eigenaar bellen.'},
+  {id:'W-003',org:W,naam:'Bruno',soort:'Hond',gemeente:'Wormerland',wijk:'Dorpsstraat',omschrijving:'Berner sennen, ontsnapt via het achterom.',eigenaar:'P-0010',meldingen:3,opWebsite:false,advies:'Eigenaar direct bellen. Hond is vriendelijk.'}],
+ donateurs:[
+  {id:'DN-1042',org:W,naam:'Familie Groot',email:'groot@voorbeeld.nl',plaats:'Purmerend',sinds:'2019-03-01'},
+  {id:'DN-1043',org:W,naam:'Joke Brouwer',email:'',plaats:'Edam',sinds:'2021-06-15'},
+  {id:'DN-1044',org:W,naam:'Bakkerij Het Haventje',email:'info@haventje-voorbeeld.nl',plaats:'Volendam',sinds:'2022-01-10'},
+  {id:'DN-1045',org:W,naam:'Tom en Lia Mulder',email:'',plaats:'Landsmeer',sinds:'2024-09-02'},
+  {id:'DN-1046',org:W,naam:'Ria Dekker',email:'r.dekker@voorbeeld.nl',plaats:'Wormer',sinds:'2025-11-20'}],
+ diensten:[],berichten:[]};
+ // standaardvelden ritten
+ s.ritten.forEach(r=>Object.assign(r,{factuurGemeente:!!r.factuurGemeente,kostenEigenaar:r.kostenEigenaar||0,verwijtbaar:!!r.verwijtbaar,betaald:!!r.betaald,fotos:[],chip:'',overdrachtAan:'',handtekening:'',notitie:r.notitie||'',eind:r.eind||'',kmStart:r.kmStart||0,kmEind:0,betaallink:null},{}));
+ s.ritten.filter(r=>r.categorie!=='Besteld/taxi'&&!r.kostenEigenaar&&r.status!=='Gepland'&&r.status!=='Onderweg').forEach(r=>r.factuurGemeente=true);
+ // rooster deze week
+ const ch=['V01','V02','V03','V04','V05'],cen=['V06','V08'],au=['A1','A2'];
+ const ws=weekStart(0);
+ for(let d=0;d<7;d++){const datum=addDays(ws,d);DAGDELEN.forEach(([dd],j)=>{const i=d*3+j;if((d===5||d===6)&&dd==='nacht')return;
+  let c=ch[i%5];if(datum===TODAY&&dd==='dag')c='V02';if(datum===TODAY&&dd==='avond')c='V03';
+  s.diensten.push({id:`DI-${W}-${datum}-${dd}`,org:W,datum,dagdeel:dd,centralist:cen[i%2],chauffeur:c,auto:au[i%2]});});}
+ s.meldingen.forEach(m=>applyGeo(m,true));s.dieren.forEach(d=>applyGeo(d,true));migrate(s);
+ return s;
+}
+
+/* ============ opslag ============ */
+const DEMO_MAIL={V07:'mandy@waterland.demo',V09:'sang@waterland.demo',V06:'eva@waterland.demo',V04:'marloes@waterland.demo',V03:'joost@waterland.demo',V02:'fatima@waterland.demo',V22:'coordinator@zaan.demo',V32:'coordinator@hoorn.demo'};
+const GEM_MAIL='gemeente@purmerend.demo',DEMO_PW='demo';
+function migrate(s){if(!s.rechten)s.rechten=defaultRechten();[['zaan','V22','Coördinator Zaan (demo)'],['hoorn','V32','Coördinator Hoorn (demo)']].forEach(([o,id,n])=>{if(!s.vrijwilligers.some(v=>v.id===id))s.vrijwilligers.push({id,org:o,naam:n,rollen:['Coördinator'],telefoon:'',email:'',rijbewijsTot:'',cursussen:'',actief:true});});s.vrijwilligers.forEach(v=>{if(!v.email&&DEMO_MAIL[v.id])v.email=DEMO_MAIL[v.id];});return s;}
+function load(){try{const s=localStorage.getItem(KEY);if(s)return migrate(JSON.parse(s));}catch(e){}const s=seed();state=s;autoNotify();return s;}
+let state=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(UIKEY,JSON.stringify(ui));}catch(e){toast('De browser kon niet alles bewaren (opslag vol). Verwijder een paar foto\'s.',true);}}
+let ui={org:'waterland',user:'V07',rUser:'V03',chauffeur:'',gemeente:'Purmerend',filter:{},q:{},periode:'maand',laag:'alles',ander:true,week:0,lfilter:'',webLandelijk:false,chRit:'',rapGem:'Purmerend'};
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)ui={...ui,...u};}catch(e){}
+let ik={};
+
+/* ============ hulpjes ============ */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const digits=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('31')&&d.length>=11)d='0'+d.slice(2);return d;};
+function fmt(d){if(!d)return '';const[y,m,dd]=d.split('-');return `${+dd} ${MAANDEN[+m-1]}${y!==TODAY.slice(0,4)?' '+y:''}`;}
+function fmtLong(d){if(!d)return '';const[y,m,dd]=d.split('-');return `${+dd} ${MAANDEN[+m-1]} ${y}`;}
+function addDays(d,n){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);}
+function daysBetween(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);}
+function weekStart(off){const d=new Date(TODAY+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day+off*7);return d.toISOString().slice(0,10);}
+function nowHM(){return new Date().toTimeString().slice(0,5);}
+function euro(n){return '€ '+Number(n||0).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function dg(n){return n===1?'1 dag':n+' dagen';}
+function find(kind,id){return (state[kind]||[]).find(r=>r.id===id);}
+function own(kind){return state[kind].filter(r=>r.org===ui.org);}
+function org(id){return state.orgs.find(o=>o.id===id)||{naam:id,kort:id,gemeenten:[]};}
+function myOrg(){return org(ui.org);}
+function pill(t,tone){return t?`<span class="pill ${tone||''}">${esc(t)}</span>`:'';}
+function plaatsBy(n){return PLAATSEN.find(p=>p.n===n);}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h;}
+function applyGeo(r,force){const p=plaatsBy(r.plaats);if(!p)return;r.gemeente=p.g;r.postcode=p.pc;if(force||!r.lat||r._pl!==r.plaats){const h=hash(r.id||'x');r.lat=p.lat+((Math.abs(h)%100)/100-.5)*.024;r.lng=p.lng+((Math.abs(h>>7)%100)/100-.5)*.04;r._pl=r.plaats;}}
+function km(a,b){if(!a||!b||!a.lat||!b.lat)return 999;const R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function vn(id){const v=find('vrijwilligers',id);return v?v.naam:'';}
+function an(id){const a=find('autos',id);return a?a.naam:'';}
+function dierNaam(d){return d?`${d.soort}${d.naam?' '+d.naam:''}${d.kleur?' ('+d.kleur.toLowerCase()+')':''}`:'';}
+function refText(kind,r){if(kind==='personen')return `${r.naam} (${r.plaats||r.type})`;if(kind==='dieren')return `${r.id} · ${dierNaam(r)}`;if(kind==='meldingen')return `${r.id} · ${r.type} · ${r.soort||''}`;if(kind==='vrijwilligers'||kind==='autos')return r.naam;return r.id;}
+function activeTypes(){return state.cfg.meldingTypes.filter(t=>t.actief).map(t=>t.key);}
+function activeCats(){return state.cfg.ritCats.filter(t=>t.actief).map(t=>t.key);}
+function typeTone(t){return({'Vermist':'warn','Gevonden':'info','Opvang/gebracht':'ok','Ambulancerit':''})[t]??'';}
+function statusTone(s){return({'Open':'crit','In behandeling':'warn','Afgerond':'ok','Gepland':'info','Onderweg':'warn'})[s]||'';}
+function catTone(c){return({'Spoed':'crit','Besteld/taxi':'info','Asiel/speciaal':'ok'})[c]||'';}
+function inOpvang(d){return d.opvangIn&&!d.opvangUit;}
+function opvangDagen(d){return d.opvangIn?Math.max(1,daysBetween(d.opvangIn,d.opvangUit||TODAY)):0;}
+function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3600);}
+function parseRanges(s){return String(s||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const[a,b]=x.split('-').map(y=>parseInt(y,10));return[a,isNaN(b)?a:b];});}
+function orgForPc(pc){const n=parseInt(String(pc).slice(0,4),10);if(isNaN(n))return null;return state.orgs.find(o=>parseRanges(o.postcodes).some(([a,b])=>n>=a&&n<=b))||null;}
+function kleurOk(a,b){if(!a||!b)return true;const w=s=>s.toLowerCase().split(/[-\s,\/]+/).filter(Boolean);const A=w(a),B=w(b);return A.some(x=>B.includes(x));}
+function nuDagdeel(){const h=new Date().getHours();if(h>=7&&h<15)return[TODAY,'dag'];if(h>=15&&h<23)return[TODAY,'avond'];return[h>=23?TODAY:addDays(TODAY,-1),'nacht'];}
+function dienstVan(o,datum,dd){return state.diensten.find(x=>x.org===o&&x.datum===datum&&x.dagdeel===dd);}
+function nuDienst(){const[d,dd]=nuDagdeel();return dienstVan(ui.org,d,dd);}
+function autoStatus(a){return state.ritten.some(r=>r.auto===a.id&&r.status==='Onderweg')?'Onderweg':a.status;}
+function placeholder(soort,sz){sz=sz||28;return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="currentColor" aria-label="${esc(soort||'Dier')}"><circle cx="6" cy="9" r="2.3"/><circle cx="10" cy="5" r="2.3"/><circle cx="14" cy="5" r="2.3"/><circle cx="18" cy="9" r="2.3"/><path d="M12 10.5c-3.2 0-6 3.6-6 6.3 0 1.8 1.4 2.7 3 2.7 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-.9 3-2.7 0-2.7-2.8-6.3-6-6.3z"/></svg>`;}
+
+/* ============ inloggen ============ */
+const AUTHKEY='dierennetwerk-auth-v1';
+let auth=null;
+try{auth=JSON.parse(sessionStorage.getItem(AUTHKEY)||localStorage.getItem(AUTHKEY)||'null');}catch(e){auth=null;}
+function loggedIn(){return !!auth;}
+function setAuth(a,remember){auth=a;try{sessionStorage.setItem(AUTHKEY,JSON.stringify(a));if(remember)localStorage.setItem(AUTHKEY,JSON.stringify(a));else localStorage.removeItem(AUTHKEY);}catch(e){}}
+function clearAuth(){auth=null;try{sessionStorage.removeItem(AUTHKEY);localStorage.removeItem(AUTHKEY);}catch(e){}}
+const SCENE=`<svg class="lg-bg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2b22"/><stop offset=".45" stop-color="#2f5a4a"/><stop offset=".78" stop-color="#d98b4a"/><stop offset="1" stop-color="#f6c76f"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+<linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1711" stop-opacity="0"/><stop offset="1" stop-color="#0a1711" stop-opacity=".7"/></linearGradient></defs>
+<rect width="1600" height="620" fill="url(#sky)"/>
+<circle cx="800" cy="585" r="300" fill="url(#glow)"/><circle cx="800" cy="590" r="64" fill="#ffe3a3"/>
+<g fill="#f3d9b0" opacity=".25"><ellipse cx="420" cy="250" rx="170" ry="10"/><ellipse cx="520" cy="270" rx="110" ry="7"/><ellipse cx="1180" cy="200" rx="200" ry="11"/><ellipse cx="1080" cy="222" rx="120" ry="7"/><ellipse cx="1320" cy="420" rx="160" ry="8"/></g>
+<g fill="#ffffff" opacity=".7"><circle cx="230" cy="120" r="1.6"/><circle cx="380" cy="70" r="1.2"/><circle cx="610" cy="140" r="1.4"/><circle cx="980" cy="90" r="1.3"/><circle cx="1260" cy="130" r="1.7"/><circle cx="1450" cy="60" r="1.2"/><circle cx="120" cy="260" r="1.1"/></g>
+<path d="M0 604 Q 80 588 160 600 T 320 598 T 520 602 T 700 600 L 700 612 L 0 612 Z M 900 600 Q 1000 586 1100 598 T 1300 596 T 1600 600 L 1600 612 L 900 612 Z" fill="#23392a"/>
+<g fill="#1a2c20"><path d="M1238 604 L1243 546 L1257 546 L1262 604 Z"/><path d="M1240 548 Q1250 536 1260 548 Z"/><g transform="rotate(18 1250 546)"><rect x="1247" y="486" width="6" height="60"/><rect x="1247" y="546" width="6" height="60"/><rect x="1190" y="543" width="60" height="6"/><rect x="1250" y="543" width="60" height="6"/></g></g>
+<rect y="600" width="1600" height="400" fill="#2c4a31"/>
+<g fill="#35573b"><polygon points="800,600 -800,1000 -200,1000"/><polygon points="800,600 300,1000 650,1000"/><polygon points="800,600 950,1000 1300,1000"/><polygon points="800,600 1800,1000 2400,1000"/></g>
+<g stroke="#f0b468" stroke-width="3" opacity=".5"><line x1="800" y1="600" x2="-200" y2="1000"/><line x1="800" y1="600" x2="300" y2="1000"/><line x1="800" y1="600" x2="650" y2="1000"/><line x1="800" y1="600" x2="950" y2="1000"/><line x1="800" y1="600" x2="1300" y2="1000"/><line x1="800" y1="600" x2="1800" y2="1000"/></g>
+<rect y="611" width="1600" height="6" fill="#f2b86c" opacity=".55"/>
+<path d="M0 860 C 400 800, 1200 820, 1600 870 L1600 1000 L0 1000 Z" fill="#13261b"/>
+<g stroke="#13261b" stroke-width="3" stroke-linecap="round"><path d="M180 842 l-4 -16 M186 841 l2 -18 M192 842 l7 -14"/><path d="M1020 828 l-5 -15 M1027 828 l1 -17 M1033 829 l7 -13"/><path d="M1390 850 l-4 -14 M1396 850 l3 -16"/><path d="M500 825 l-4 -13 M506 824 l2 -15"/></g>
+<g fill="#0b1a12" stroke="#0b1a12" transform="translate(-300 6)"><path d="M622 828 C 618 792, 632 764, 650 762 C 668 764, 682 792, 678 828 Z" stroke="none"/><circle cx="650" cy="750" r="15" stroke="none"/><polygon points="637,744 639,723 649,737" stroke="none"/><polygon points="663,744 661,723 651,737" stroke="none"/><path d="M624 824 C 602 828, 594 813, 603 801" fill="none" stroke-width="6" stroke-linecap="round"/>
+<path d="M710 828 C 705 782, 722 746, 745 744 C 768 746, 785 782, 780 828 Z" stroke="none"/><circle cx="745" cy="727" r="21" stroke="none"/><polygon points="728,718 730,691 743,710" stroke="none"/><polygon points="762,718 760,691 747,710" stroke="none"/><path d="M778 824 C 800 828, 812 820, 817 807" fill="none" stroke-width="8" stroke-linecap="round"/></g>
+<rect width="1600" height="1000" fill="url(#vig)"/><rect y="760" width="1600" height="240" fill="url(#foot)"/></svg>`;
+function demoAccounts(){const out=[];state.vrijwilligers.forEach(v=>{if(DEMO_MAIL[v.id])out.push([v.email||DEMO_MAIL[v.id],v.naam,`${(v.rollen||[]).join(', ')} · ${org(v.org).kort}`]);});out.push([GEM_MAIL,'Gemeente Purmerend','Alleen cijfers · Waterland']);return out;}
+function renderLogin(){
+ $('#login').innerHTML=SCENE+`<div class="lg-wrap"><header class="lg-top"><a class="lg-brand" href="#"><span class="mark" aria-hidden="true">${placeholder('',22)}</span>Dierennetwerk</a><nav><button type="button" class="lg-link" data-act="hulp">Hulp</button><button type="button" class="lg-link" data-act="contact">Contact</button></nav></header>
+ <main class="lg-mid"><div style="display:flex;flex-direction:column;align-items:center;width:100%">
+ <form class="lg-card" id="loginForm" novalidate>
+  <div><h1>Inloggen</h1><p class="sub">Voor medewerkers en vrijwilligers van aangesloten dierenambulances.</p></div>
+  <div class="field"><label for="lgMail">E-mailadres</label><input id="lgMail" type="email" autocomplete="username" inputmode="email" required></div>
+  <div class="field"><label for="lgPw">Wachtwoord</label><div class="pw"><input id="lgPw" type="password" autocomplete="current-password" required><button type="button" data-act="pwToggle" aria-controls="lgPw">Toon</button></div></div>
+  <div class="lg-row"><label><input type="checkbox" id="lgKeep"> Ingelogd blijven</label><button type="button" class="linkbtn" data-act="vergeten">Wachtwoord vergeten?</button></div>
+  <p class="note crit lg-err" id="lgErr" role="alert"></p>
+  <button class="btn primary big" type="submit">Inloggen</button>
+  <details class="demo"><summary>Demo-accounts voor dit prototype</summary><p class="hint" style="margin:6px 0 0">Wachtwoord is <b>demo</b>. Gebruik hier nooit een echt wachtwoord.</p><div class="linked">${demoAccounts().map(([m,n,r])=>`<button type="button" data-act="demoFill" data-v="${esc(m)}"><span><b>${esc(n)}</b> <span class="muted small">${esc(r)}</span></span><span class="small muted">${esc(m)}</span></button>`).join('')}</div></details>
+ </form>
+ <div class="lg-pub"><span>Dier vermist, gevonden of in nood? Bel de dierenambulance in je regio.</span><button type="button" class="lg-link" data-act="hulp">Vind je dierenambulance</button></div>
+ </div></main>
+ <footer class="lg-foot"><span>© 2026 Dierennetwerk</span><button type="button" data-act="privacy">Privacy</button><button type="button" data-act="contact">Contact</button><span>Prototype met fictieve gegevens</span></footer></div>`;}
+function doLogin(){const mail=$('#lgMail').value.trim().toLowerCase(),pw=$('#lgPw').value,err=$('#lgErr');const show=t=>{err.textContent=t;err.classList.add('on');};
+ if(!mail||!pw){show('Vul je e-mailadres en wachtwoord in.');(mail?$('#lgPw'):$('#lgMail')).focus();return;}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){show('Dit e-mailadres klopt niet. Controleer of er een @ en een punt in staan.');$('#lgMail').focus();return;}
+ const keep=$('#lgKeep').checked;$('#lgPw').value='';
+ if(mail===GEM_MAIL&&pw===DEMO_PW){ui.org='waterland';ui.user='gemeente';ui.gemeente='Purmerend';ui.realUser='';setAuth({email:mail,sinds:TODAY},keep);save();location.hash='gemeente';render();return;}
+ const v=state.vrijwilligers.find(x=>(x.email||'').toLowerCase()===mail);
+ if(!v||pw!==DEMO_PW){show('E-mailadres of wachtwoord klopt niet. Probeer het opnieuw of kies Wachtwoord vergeten.');$('#lgPw').focus();return;}
+ if(v.actief===false){show('Dit account is niet actief. Neem contact op met de coördinator van je dierenambulance.');return;}
+ ui.org=v.org;ui.user=v.id;ui.realUser='';ui.chRit='';ui.filter={};setAuth({email:mail,sinds:TODAY},keep);save();location.hash=view();render();toast(`Welkom, ${v.naam.split(' ')[0]}`);}
+function logout(){clearAuth();ui.realUser='';closeDrawer();save();history.replaceState(null,'',location.pathname);render();}
+function panel(title,body){cur=null;$('#dTitle').textContent=title;$('#dBody').innerHTML=body;$('#dFoot').innerHTML=`<button class="btn" type="button" data-act="close">Sluiten</button>`;openDrawer();}
+function showHulp(){panel('Hulp',`<div class="faq">
+ <details open><summary>Een dier vermist, gevonden of in nood?</summary><p>Dierennetwerk is het systeem van de dierenambulances zelf. Wil je iets melden, bel dan de dierenambulance in je regio. Vul je postcode in om te zien welke dat is.</p>
+  <div class="field" style="margin-top:10px"><label for="pcCheck">Postcode</label><input id="pcCheck" inputmode="numeric" placeholder="Bijvoorbeeld 1441"></div><div id="pcOut" style="margin-top:8px"><p class="hint">Typ de 4 cijfers van de postcode.</p></div></details>
+ <details><summary>Spoed of dierenmishandeling</summary><p>Is een dier gewond of in direct gevaar? Bel meteen de dierenambulance in je regio. Verwaarlozing of mishandeling meld je bij 144 Red een dier. Bij direct gevaar voor mens of dier bel je 112.</p></details>
+ <details><summary>Hoe log ik in?</summary><p>Gebruik het e-mailadres waarmee je coördinator je heeft aangemeld, en je eigen wachtwoord.</p></details>
+ <details><summary>Ik ben mijn wachtwoord vergeten</summary><p>Kies Wachtwoord vergeten op het inlogscherm. Je krijgt dan een link om een nieuw wachtwoord in te stellen.</p></details>
+ <details><summary>Ik heb nog geen account</summary><p>Accounts worden aangemaakt door de coördinator van je dierenambulance. Vraag het daar aan.</p></details>
+ <details><summary>Ik zie een onderdeel niet</summary><p>Wat je ziet hangt af van je rol en rechten. De coördinator kan dit aanpassen onder Beheer, Rechten en rollen.</p></details>
+ <details><summary>Wil jouw dierenambulance aansluiten?</summary><p>Neem contact met ons op via de knop Contact.</p></details></div>`);}
+function showContact(){panel('Contact',`<p class="sub" style="margin:0 0 14px">Vragen over Dierennetwerk, aansluiten als dierenambulance of een probleem met inloggen?</p>
+ <div class="card pad"><dl class="kv"><dt>E-mail</dt><dd><a href="mailto:info@dierennetwerk.nl">info@dierennetwerk.nl</a></dd><dt>Website</dt><dd>www.dierennetwerk.nl</dd></dl></div>
+ <h3 style="margin-top:20px">Vragen over een dier</h3><p class="sub" style="margin:0 0 10px">Neem contact op met de dierenambulance in je regio.</p>
+ <div class="linked">${state.orgs.map(o=>`<div class="ext" style="border-style:solid"><b>${esc(o.naam)}</b><span class="muted">${esc(o.gemeenten.join(', '))}</span><span>${esc(o.telefoon)}</span></div>`).join('')}</div>`);}
+function showPrivacy(){panel('Privacy',`<div class="faq"><p class="sub" style="margin:0 0 12px">Dierennetwerk bewaart gegevens die dierenambulances nodig hebben voor hun werk: meldingen, ritten, dieren en contactgegevens van melders en eigenaren.</p>
+ <details open><summary>Wie ziet jouw gegevens?</summary><p>Alleen medewerkers van de dierenambulance die jouw melding behandelt, en alleen als hun rol dat toestaat. Andere dierenambulances zien nooit je naam of telefoonnummer, tenzij je toestemming geeft om je melding door te zetten.</p></details>
+ <details><summary>Wat wordt gedeeld?</summary><p>Om vermiste en gevonden dieren te koppelen worden alleen diergegevens gedeeld, zoals soort, kleur, plaats en datum.</p></details>
+ <details><summary>Hoe lang bewaren we gegevens?</summary><p>Niet langer dan nodig. De precieze bewaartermijnen volgen in de definitieve privacyverklaring.</p></details></div>`);}
+function showVergeten(){panel('Wachtwoord vergeten',`<p class="sub" style="margin:0 0 12px">Vul je e-mailadres in. Als het bij ons bekend is, sturen we je een link om een nieuw wachtwoord in te stellen.</p><div class="field"><label for="fgMail">E-mailadres</label><input id="fgMail" type="email" autocomplete="username" value="${esc($('#lgMail')?.value||'')}"></div><div id="fgOut" style="margin-top:10px"></div>`);
+ $('#dFoot').innerHTML=`<button class="btn" type="button" data-act="close">Annuleren</button><button class="btn primary" type="button" data-act="vergetenSend">Link versturen</button>`;}
+
+/* ============ rechten ============ */
+function curUser(){if(ui.user==='gemeente')return null;const vs=own('vrijwilligers').filter(v=>v.actief!==false);return vs.find(v=>v.id===ui.user)||vs.find(v=>v.rollen.includes('Coördinator'))||vs[0]||null;}
+function viaRol(v,m){let b='geen';(v.rollen||[]).forEach(r=>{const l=(state.rechten.rollen[r]||{})[m]||'geen';if(LV[l]>LV[b])b=l;});return b;}
+function permFor(v,m){if(!v)return m==='gemeente'?'bekijken':'geen';if(v.actief===false)return 'geen';const o=(state.rechten.overrides[v.id]||{})[m];return o||viaRol(v,m);}
+function can(m){return permFor(curUser(),m);}
+function canEdit(m){return can(m)==='bewerken';}
+function seeContact(){return can('contact')!=='geen';}
+function telOf(x){return seeContact()?(x||''):'afgeschermd';}
+function lvPill(l){return pill(l==='geen'?'Geen':l==='bekijken'?'Bekijken':'Bewerken',l==='geen'?'':l==='bekijken'?'info':'ok');}
+function rlog(wat){state.rechten.log.push({datum:TODAY,tijd:nowHM(),door:curUser()?.naam||'Onbekend',wat});}
+
+/* ============ matching en berichten ============ */
+function candidatesFor(m){
+ if(m.type!=='Vermist'||m.status==='Afgerond')return [];
+ const from=addDays(m.datum,-14),chip=digits(m.chip);
+ const claimed=new Set(state.meldingen.filter(x=>x.type==='Vermist'&&x.dier).map(x=>x.dier));
+ const out=[];
+ state.dieren.forEach(x=>{if(x.soort!==m.soort||claimed.has(x.id)||x.bestemming==='Eigenaar')return;
+  const chipHit=chip.length===15&&x.chip===chip;
+  if(chipHit||((x.opvangIn||'')>=from&&km(m,x)<=15&&kleurOk(m.kleur,x.kleur)))out.push({kind:'dieren',r:x,chip:chipHit});});
+ state.meldingen.forEach(x=>{if(x.id===m.id||!['Gevonden','Opvang/gebracht','Ambulancerit'].includes(x.type)||x.soort!==m.soort||x.dier||x.datum<from||x.status==='Afgerond')return;
+  if(km(m,x)<=15&&kleurOk(m.kleur,x.kleur))out.push({kind:'meldingen',r:x});});
+ return out;}
+function vermistVoor(rec){return state.meldingen.filter(m=>m.type==='Vermist'&&m.status!=='Afgerond'&&candidatesFor(m).some(c=>c.r.id===rec.id));}
+function addBericht(o,aan,kanaal,onderwerp,tekst,ref){const b={id:nextId('berichten'),org:o,datum:TODAY,tijd:nowHM(),aan,kanaal,onderwerp,tekst,ref,status:'Simulatie'};state.berichten.push(b);return b;}
+function informeer(m,c){const p=find('personen',m.melder);if(!p)return false;m.geinformeerd=m.geinformeerd||[];if(m.geinformeerd.includes(c.r.id))return false;m.geinformeerd.push(c.r.id);
+ const elders=c.r.org!==m.org?` Het dier is gemeld bij ${org(c.r.org).naam}.`:'';
+ addBericht(m.org,p.naam,p.telefoon?'SMS':'E-mail','Mogelijk uw dier gevonden',`Beste ${p.naam.split(' ')[0]}, er is mogelijk een ${m.soort.toLowerCase()} gevonden die lijkt op uw vermiste dier (melding ${m.id}).${elders} Wij nemen zo snel mogelijk contact met u op om dit samen te controleren. Met vriendelijke groet, ${org(m.org).naam}`,m.id);return true;}
+function autoNotify(){if(!state.cfg.autoInformeren)return 0;let n=0;state.meldingen.filter(m=>m.type==='Vermist'&&m.status!=='Afgerond'&&m.melder).forEach(m=>candidatesFor(m).forEach(c=>{if(informeer(m,c))n++;}));return n;}
+
+/* ============ schema's ============ */
+const orgGem=()=>myOrg().gemeenten;
+const plaatsOpts=()=>PLAATSEN.map(p=>[p.n,`${p.n} (${p.g})`]);
+const SCHEMA={
+ meldingen:{title:'Meldingen',one:'Melding',prefix:'M-2026-',w:4,filterKey:'type',filterOpts:activeTypes,required:['type','datum','plaats'],
+  sub:'Alles wat binnenkomt en waar nog actie op moet. Per melding leggen we vast hoe hij binnenkwam en wat we ermee gedaan hebben.',
+  fields:[{k:'type',l:'Type melding',t:'select',o:activeTypes},{k:'status',l:'Status',t:'select',o:['Open','In behandeling','Afgerond']},
+   {k:'datum',l:'Datum',t:'date'},{k:'kanaal',l:'Binnengekomen via',t:'select',o:KANALEN},
+   {k:'soort',l:'Diersoort',t:'select',o:SOORTEN},{k:'kleur',l:'Kleur / aftekening',t:'text'},
+   {k:'plaats',l:'Plaats',t:'plaats'},{k:'adres',l:'Straat of locatie',t:'text'},
+   {k:'chip',l:'Chipnummer (indien bekend)',t:'chip',wide:true},
+   {k:'melder',l:'Melder',t:'ref',ref:'personen'},{k:'dier',l:'Gekoppeld dier',t:'ref',ref:'dieren'},
+   {k:'omschrijving',l:'Omschrijving',t:'textarea',wide:true},{k:'actie',l:'Wat hebben we gedaan',t:'textarea',wide:true}],
+  defaults:()=>({type:'',status:'Open',datum:TODAY,kanaal:'Telefoon'}),
+  cols:[['id','Nr'],['datum','Datum'],['type','Type'],['soort','Dier'],['locatie','Locatie'],['kanaal','Via'],['status','Status']]},
+ ritten:{title:'Ritten',one:'Rit',prefix:'R-2026-',w:4,filterKey:'categorie',filterOpts:activeCats,required:['categorie','datum'],
+  sub:'Alle ritten met de dierenambulance: wie, wanneer, met welke auto en waarheen. Met de kosten en betalingen per rit.',
+  fields:[{k:'categorie',l:'Categorie',t:'select',o:activeCats},{k:'status',l:'Status',t:'select',o:['Gepland','Onderweg','Afgerond']},
+   {k:'datum',l:'Datum',t:'date'},{k:'tijd',l:'Starttijd',t:'time'},
+   {k:'chauffeur',l:'Chauffeur',t:'ref',ref:'vrijwilligers',rf:v=>v.rollen.includes('Chauffeur')},{k:'auto',l:'Auto',t:'ref',ref:'autos'},
+   {k:'van',l:'Van',t:'text'},{k:'naar',l:'Naar',t:'text'},
+   {k:'gemeente',l:'Gemeente',t:'select',o:orgGem},{k:'km',l:'Kilometers',t:'number'},
+   {k:'melding',l:'Hoort bij melding',t:'ref',ref:'meldingen'},{k:'dier',l:'Dier',t:'ref',ref:'dieren'},
+   {k:'eigenaar',l:'Eigenaar / opdrachtgever',t:'ref',ref:'personen'},{k:'eind',l:'Eindtijd',t:'time'},
+   {t:'head',l:'Kosten en betalingen'},
+   {k:'factuurGemeente',l:'Factuur naar de gemeente',t:'check'},{k:'verwijtbaar',l:'Kosten door verwijtbare situatie',t:'check'},
+   {k:'kostenEigenaar',l:'Kosten eigenaar (€)',t:'number'},{k:'betaald',l:'Betaald',t:'check'},
+   {t:'head',l:'Onderweg vastgelegd'},
+   {k:'chip',l:'Chipnummer gescand',t:'chip'},{k:'overdrachtAan',l:'Overgedragen aan',t:'text'},
+   {k:'fotos',l:"Foto's",t:'fotos',wide:true},{k:'notitie',l:'Notitie',t:'textarea',wide:true}],
+  defaults:()=>({categorie:'',status:'Gepland',datum:TODAY,tijd:nowHM(),factuurGemeente:false,kostenEigenaar:0,verwijtbaar:false,betaald:false,fotos:[]}),
+  cols:[['id','Ritnr'],['datum','Datum'],['categorie','Categorie'],['status','Status'],['chauffeur','Chauffeur'],['auto','Auto'],['route','Route'],['kosten','Kosten']]},
+ dieren:{title:'Dieren',one:'Dier',prefix:'D-2026-',w:4,filterKey:'bestemming',filterOpts:()=>BESTEMMING,required:['soort','plaats'],
+  sub:'Dieren die we in handen hebben gehad, of alvast geregistreerd voor een lopende zaak. Inclusief opvangregistratie voor huisdieren.',
+  fields:[{k:'soort',l:'Diersoort',t:'select',o:SOORTEN},{k:'ras',l:'Ras',t:'text'},{k:'naam',l:'Naam (indien bekend)',t:'text'},
+   {k:'geslacht',l:'Geslacht',t:'select',o:['Mannelijk','Mannelijk (gecastreerd)','Vrouwelijk','Vrouwelijk (gesteriliseerd)','Onbekend']},
+   {k:'kleur',l:'Kleur / aftekening',t:'text'},{k:'plaats',l:'Vindplaats',t:'plaats'},
+   {k:'chip',l:'Chipnummer',t:'chip',wide:true},{k:'eigenaar',l:'Eigenaar',t:'ref',ref:'personen',wide:true},
+   {t:'head',l:'Opvangregistratie'},{k:'opvangIn',l:'In opvang sinds',t:'date'},{k:'opvangUit',l:'Uit opvang op',t:'date'},
+   {k:'bestemming',l:'Waar is het dier naartoe',t:'select',o:BESTEMMING,wide:true},
+   {k:'publiek',l:'Tonen op de website bij gevonden dieren (zonder persoonsgegevens)',t:'check',wide:true},
+   {k:'fotos',l:"Foto's",t:'fotos',wide:true},{k:'omschrijving',l:'Beschrijving',t:'textarea',wide:true}],
+  defaults:()=>({bestemming:'Nog bij ons',geslacht:'Onbekend',publiek:false,fotos:[]}),
+  cols:[['id','Nr'],['foto',''],['soort','Soort'],['naam','Naam'],['kleur','Kleur'],['chip','Chip'],['gemeente','Gemeente'],['opvang','Opvang'],['bestemming','Bestemming'],['publiek','Website']]},
+ weglopers:{title:'Weglopers',one:'Wegloper',prefix:'W-',w:3,filterKey:'soort',filterOpts:()=>['Kat','Hond'],required:['naam','soort'],
+  sub:'Bekende dieren waar we regelmatig meldingen over krijgen. Helpt om meldingen te beoordelen en onnodige uitrukken te voorkomen.',
+  fields:[{k:'naam',l:'Naam dier',t:'text'},{k:'soort',l:'Diersoort',t:'select',o:SOORTEN},{k:'gemeente',l:'Gemeente',t:'select',o:orgGem},
+   {k:'wijk',l:'Straat / wijk',t:'text'},{k:'eigenaar',l:'Eigenaar',t:'ref',ref:'personen'},{k:'meldingen',l:'Aantal meldingen',t:'number'},
+   {k:'omschrijving',l:'Herkenning en gedrag',t:'textarea',wide:true},{k:'advies',l:'Wat doen we bij een melding',t:'textarea',wide:true},
+   {k:'opWebsite',l:'Info over dit dier staat op de website',t:'check',wide:true}],
+  defaults:()=>({meldingen:1,opWebsite:false}),
+  cols:[['id','Nr'],['naam','Naam'],['soort','Soort'],['gemeente','Gemeente'],['wijk','Wijk'],['meldingen','Meldingen'],['advies','Bij melding'],['opWebsite','Website']]},
+ personen:{title:'Personen en bedrijven',one:'Persoon of bedrijf',prefix:'P-',w:4,filterKey:'type',filterOpts:()=>PTYPES,required:['naam'],
+  sub:'Eigenaren, melders en andere betrokkenen. Koppelbaar aan meldingen, ritten en dieren. Alleen zichtbaar binnen de eigen dierenambulance.',
+  fields:[{k:'naam',l:'Naam',t:'text',wide:true},{k:'type',l:'Soort relatie',t:'select',o:PTYPES},{k:'telefoon',l:'Telefoon',t:'text'},
+   {k:'email',l:'E-mail',t:'text'},{k:'adres',l:'Adres',t:'text'},{k:'plaats',l:'Plaats',t:'text'},{k:'notitie',l:'Notitie',t:'textarea',wide:true}],
+  defaults:()=>({type:'Particulier'}),
+  cols:[['id','Nr'],['naam','Naam'],['type','Soort'],['telefoon','Telefoon'],['plaats','Plaats']]},
+ donateurs:{title:'Donateurs',one:'Donateur',prefix:'DN-',w:4,filterKey:null,required:['naam'],
+  sub:'Donateursnummers en contactgegevens. Vragen over donaties of het donateurschap gaan altijd naar Mandy.',
+  fields:[{k:'naam',l:'Naam',t:'text',wide:true},{k:'email',l:'E-mail',t:'text'},{k:'plaats',l:'Plaats',t:'text'},{k:'sinds',l:'Donateur sinds',t:'date'}],
+  defaults:()=>({sinds:TODAY}),cols:[['id','Donateursnr'],['naam','Naam'],['plaats','Plaats'],['sinds','Sinds']]},
+ vrijwilligers:{title:'Vrijwilligers',one:'Vrijwilliger',prefix:'V',w:2,filterKey:null,required:['naam'],
+  sub:'Wie er bij de dierenambulance werkt, in welke rol, met rijbewijs, gevolgde cursussen en gedraaide uren.',
+  fields:[{k:'naam',l:'Naam',t:'text',wide:true},{k:'rollen',l:'Rollen',t:'multi',o:ROLLEN,wide:true},{k:'telefoon',l:'Telefoon',t:'text'},{k:'email',l:'E-mail',t:'text'},
+   {k:'rijbewijsTot',l:'Rijbewijs geldig tot',t:'date'},{k:'actief',l:'Actief',t:'check'},{k:'cursussen',l:'Gevolgde cursussen',t:'textarea',wide:true}],
+  defaults:()=>({rollen:[],actief:true}),cols:[['naam','Naam'],['rollen','Rollen'],['telefoon','Telefoon'],['rijbewijs','Rijbewijs'],['cursussen','Cursussen'],['uren','Uren deze maand']]},
+ autos:{title:'Wagenpark',one:'Auto',prefix:'A',w:1,filterKey:null,required:['naam'],
+  sub:'Kilometerstand, APK, onderhoud en schades per auto. De kilometerstand loopt vanzelf mee met de ritten.',
+  fields:[{k:'naam',l:'Naam',t:'text'},{k:'kenteken',l:'Kenteken',t:'text'},{k:'kmStand',l:'Kilometerstand',t:'number'},
+   {k:'status',l:'Status',t:'select',o:['Beschikbaar','In onderhoud','Buiten dienst']},{k:'apk',l:'APK geldig tot',t:'date'},{k:'onderhoud',l:'Volgende onderhoud',t:'date'},
+   {k:'notitie',l:'Notitie',t:'textarea',wide:true}],
+  defaults:()=>({status:'Beschikbaar',kmStand:0,schades:[]}),cols:[['naam','Auto'],['kenteken','Kenteken'],['kmStand','Km-stand'],['apk','APK'],['onderhoud','Onderhoud'],['astatus','Status']]}
+};
+const PRIV={personen:'Persoonsgegevens. Alleen gebruiken wanneer dat nodig is voor ons werk. Andere dierenambulances zien deze gegevens nooit.',weglopers:'Bevat privacygevoelige gegevens van eigenaren. Alleen naar buiten brengen als dat echt helpt, bijvoorbeeld bij veel telefoontjes over hetzelfde dier.',donateurs:'Persoonsgegevens van donateurs. Vragen over donaties of donateurschap: doorverwijzen naar Mandy.'};
+function nextId(kind){const p=kind==='berichten'?'B-':SCHEMA[kind].prefix,w=kind==='berichten'?4:SCHEMA[kind].w;const pool=['meldingen','ritten','dieren'].includes(kind)?state[kind].filter(r=>r.org===ui.org):state[kind];let n=pool.reduce((m,r)=>r.id.startsWith(p)?Math.max(m,parseInt(r.id.slice(p.length),10)||0):m,0)+1;let id;do{id=p+String(n++).padStart(w,'0');}while(state[kind].some(r=>r.id===id));return id;}
+
+/* ============ cellen ============ */
+function kostenCell(r){let h='';if(r.factuurGemeente)h+=pill('Gemeente','info');if(r.verwijtbaar)h+=pill('Verwijtbaar','crit');if(+r.kostenEigenaar>0)h+=`<span style="white-space:nowrap">${euro(r.kostenEigenaar)}</span> `+(r.betaald?pill('Betaald','ok'):r.betaallink?pill('Link verstuurd','info'):pill('Open','warn'));return h||'<span class="muted">Geen</span>';}
+function datePill(d,warnDays){if(!d)return '<span class="muted">Onbekend</span>';const n=daysBetween(TODAY,d);return esc(fmtLong(d))+(n<0?' '+pill('Verlopen','crit'):n<=warnDays?' '+pill(`Over ${dg(n)}`,'warn'):'');}
+function uren(v){const mo=TODAY.slice(0,7);return state.diensten.filter(d=>d.datum.slice(0,7)===mo&&d.datum<=TODAY&&(d.chauffeur===v.id||d.centralist===v.id)).length*8;}
+function cell(kind,r,k){const v=r[k];switch(k){
+ case 'id':return `<span class="id">${esc(v)}</span>`;
+ case 'datum':return `<span style="white-space:nowrap">${esc(fmt(v))}${r.tijd?` <span class="muted">${esc(r.tijd)}</span>`:''}</span>`;
+ case 'sinds':return esc(fmtLong(v));
+ case 'status':return pill(v,statusTone(v));
+ case 'type':return kind==='meldingen'?pill(v,typeTone(v))+(r.doorgezet?pill('Doorgezet','info'):''):esc(v);
+ case 'categorie':return pill(v,catTone(v));
+ case 'kanaal':return v==='Website'?pill('Website','info'):esc(v);
+ case 'locatie':return `${esc(r.adres||'')}${r.adres?', ':''}${esc(r.plaats||'')}`;
+ case 'route':return `${esc(r.van)} <span class="muted">naar</span> ${esc(r.naar)}`;
+ case 'kosten':return kostenCell(r);
+ case 'chauffeur':return esc(vn(v));
+ case 'auto':return esc(an(v));
+ case 'opvang':return r.opvangIn?(inOpvang(r)?`${pill('Binnen','warn')} ${dg(opvangDagen(r))}`:`<span class="muted">${dg(opvangDagen(r))}</span>`):'<span class="muted">Geen</span>';
+ case 'bestemming':return pill(v,v==='Nog bij ons'?'warn':v==='Overleden'?'':'ok');
+ case 'publiek':case 'opWebsite':return v?pill('Op website','info'):'';
+ case 'chip':return v?`<span style="font-variant-numeric:tabular-nums">${esc(v)}</span>`:'<span class="muted">Geen</span>';
+ case 'naam':return kind==='dieren'&&!v?'<span class="muted">Onbekend</span>':esc(v);
+ case 'foto':return r.fotos&&r.fotos.length?`<img class="tthumb" src="${r.fotos[0]}" alt="">`:`<span class="ph">${placeholder(r.soort)}</span>`;
+ case 'rollen':return (v||[]).map(x=>pill(x,x==='Chauffeur'?'info':x==='Coördinator'?'brand':'')).join('');
+ case 'rijbewijs':return r.rollen.includes('Chauffeur')?datePill(r.rijbewijsTot,60):'<span class="muted">Niet nodig</span>';
+ case 'uren':return String(uren(r));
+ case 'kmStand':return Number(v||0).toLocaleString('nl-NL');
+ case 'apk':return datePill(v,30);
+ case 'onderhoud':return datePill(v,14);
+ case 'astatus':{const s=autoStatus(r);return pill(s,s==='Beschikbaar'?'ok':s==='Onderweg'?'warn':'crit');}
+ case 'telefoon':return seeContact()?esc(v):'<span class="muted">Afgeschermd</span>';
+ default:return esc(v);}}
+function summary(kind,r){
+ if(kind==='meldingen')return `<span class="id">${esc(r.id)}</span>${pill(r.type,typeTone(r.type))}<span>${esc(r.soort||'')}${r.kleur?' ('+esc(r.kleur.toLowerCase())+')':''} · ${esc(r.adres?r.adres+', ':'')}${esc(r.plaats||'')}</span><span class="muted">${esc(fmt(r.datum))}</span>${r.status!=='Afgerond'?pill(r.status,statusTone(r.status)):''}`;
+ if(kind==='ritten')return `<span class="id">${esc(r.id)}</span>${pill(r.categorie,catTone(r.categorie))}${r.status!=='Afgerond'?pill(r.status,statusTone(r.status)):''}<span>${esc(r.van)} naar ${esc(r.naar||'?')}</span><span class="muted">${esc(fmt(r.datum))} ${esc(r.tijd||'')} · ${esc(vn(r.chauffeur))}</span>`;
+ if(kind==='dieren')return `<span class="id">${esc(r.id)}</span><span>${esc(dierNaam(r))}</span><span class="muted">${esc(r.plaats||'')}</span>${pill(r.bestemming,r.bestemming==='Nog bij ons'?'warn':'')}${inOpvang(r)?`<span class="muted">${dg(opvangDagen(r))} binnen</span>`:''}`;
+ if(kind==='personen')return `<span class="id">${esc(r.id)}</span><span>${esc(r.naam)}</span><span class="muted">${esc(r.type)} · ${esc(telOf(r.telefoon))}</span>`;
+ if(kind==='weglopers')return `<span class="id">${esc(r.id)}</span><span>${esc(r.naam)} (${esc(r.soort)})</span><span class="muted">${esc(r.wijk)}, ${esc(r.gemeente)}</span><span>${esc(r.advies||'')}</span>`;
+ return esc(r.id);}
+function linkBtn(kind,r,cls){if(r.org!==ui.org)return extBox(kind,r);return `<button type="button" class="${cls||''}" data-open="${kind}:${esc(r.id)}">${summary(kind,r)}</button>`;}
+function extBox(kind,r){const o=org(r.org);const lbl=kind==='dieren'?`${esc(r.soort)}${r.kleur?' ('+esc(r.kleur.toLowerCase())+')':''}`:`${pill(r.type,typeTone(r.type))} ${esc(r.soort)}${r.kleur?' ('+esc(r.kleur.toLowerCase())+')':''}`;
+ return `<div class="ext match">${pill(o.kort,'brand')}<span>${lbl} · ${esc(r.plaats||r.gemeente||'')}</span><span class="muted">${esc(fmt(r.datum||r.opvangIn))}</span><span class="small muted">Contact via ${esc(o.naam)}, ${esc(o.telefoon)}</span></div>`;}
+
+/* ============ zijbalk ============ */
+function allowedViews(){return SECTIONS.flatMap(x=>x[1]).filter(v=>can(v)!=='geen');}
+function view(){const v=location.hash.slice(1);const al=allowedViews();if(al.includes(v))return v;return ['overzicht','chauffeur','gemeente'].find(x=>al.includes(x))||al[0]||'geentoegang';}
+function renderSide(){
+ const v=view();const o=myOrg();
+ const cnt={meldingen:own('meldingen').filter(m=>m.status!=='Afgerond').length,dieren:own('dieren').filter(inOpvang).length,chauffeur:own('ritten').filter(r=>r.chauffeur===curChauffeur()&&r.status!=='Afgerond').length,betalingen:own('ritten').filter(r=>+r.kostenEigenaar>0&&!r.betaald).length};
+ let who='';const u=curUser();
+ if(ui.user==='gemeente')who=`<label for="selWho">Gemeente</label><select id="selWho">${o.gemeenten.map(g=>`<option ${g===curGemeente()?'selected':''}>${esc(g)}</option>`).join('')}</select>`;
+ $('#side').innerHTML=`<div class="logo"><span class="mark" aria-hidden="true">${placeholder('')}</span>Dierennetwerk</div>
+ <div class="usercard"><b>${esc(ui.user==='gemeente'?'Gemeente '+curGemeente():u?u.naam:'')}</b><span class="small">${esc(ui.user==='gemeente'?'Inzage':u?(u.rollen.join(', ')||'Geen rol'):'')} · ${esc(o.naam)}</span>
+ ${ui.realUser?`<div class="asnote">Je bekijkt het systeem als deze medewerker. <button type="button" class="sidebtn" data-act="asBack" style="margin-top:6px">Terug naar mijn account</button></div>`:''}
+ ${ui.user==='gemeente'?`<div class="ctx" style="padding:0">${who}</div>`:''}<button type="button" class="sidebtn" data-act="logout">Uitloggen</button></div>
+ <nav>${SECTIONS.map(([sec,items])=>{const vis=items.filter(k=>can(k)!=='geen');return vis.length?`<div class="sep">${sec}</div>`+vis.map(k=>`<a href="#${k}" class="${v===k?'on':''}">${VIEWS[k]}${cnt[k]?`<span class="cnt">${cnt[k]}</span>`:''}</a>`).join(''):'';}).join('')}</nav>
+ <div class="sidelinks" style="margin-top:auto"><button type="button" data-act="hulp">Hulp</button><button type="button" data-act="contact">Contact</button><button type="button" data-act="privacy">Privacy</button></div>
+ <div class="proto" style="margin-top:0">Prototype met fictieve voorbeelddata. Berichten en betalingen worden niet echt verstuurd. Wijzigingen blijven alleen in deze browser bewaard.</div>`;}
+function curChauffeur(){const ok=own('vrijwilligers').filter(x=>x.rollen.includes('Chauffeur')).map(x=>x.id);const u=curUser();if(u&&ok.includes(u.id))return u.id;if(ok.includes(ui.chauffeur))return ui.chauffeur;const d=nuDienst();return d&&ok.includes(d.chauffeur)?d.chauffeur:ok[0]||'';}
+function curGemeente(){return myOrg().gemeenten.includes(ui.gemeente)?ui.gemeente:myOrg().gemeenten[0];}
+function head(title,sub,actions){return `<button class="btn small menu-btn" type="button" data-act="menu">Menu</button><div class="head"><div><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div><div class="actions">${actions||''}</div></div>`;}
+
+/* ============ lijsten ============ */
+function renderList(kind){
+ const s=SCHEMA[kind];const f=ui.filter[kind]||'';
+ const chips=s.filterKey?`<button type="button" class="chip ${!f?'on':''}" data-act="filter" data-k="${kind}" data-v="">Alles</button>`+s.filterOpts().map(o=>`<button type="button" class="chip ${f===o?'on':''}" data-act="filter" data-k="${kind}" data-v="${esc(o)}">${esc(o)}</button>`).join(''):'';
+ const extra=kind==='meldingen'&&canEdit('intake')?`<a class="btn" href="#intake">Intake starten</a>`:'';
+ return head(s.title,s.sub,`${extra}${canEdit(KMOD[kind])?`<button class="btn primary" type="button" data-act="new" data-k="${kind}">Nieuwe ${s.one.toLowerCase()}</button>`:pill('Alleen bekijken','info')}`)+
+  (PRIV[kind]?`<p class="note priv" style="margin:0 0 12px">${PRIV[kind]}</p>`:'')+
+  `<div class="tools"><input class="search" id="q" type="search" placeholder="Zoeken in ${s.title.toLowerCase()}" aria-label="Zoeken" value="${esc(ui.q[kind]||'')}">${chips}</div>`+
+  `<div class="card tablewrap"><table class="click"><thead><tr>${s.cols.map(([k,l])=>`<th${['meldingen','kmStand','uren'].includes(k)?' class="num"':''}>${l}</th>`).join('')}</tr></thead><tbody id="tb"></tbody></table></div>`;}
+function rowsFor(kind){
+ const s=SCHEMA[kind];const f=ui.filter[kind]||'';const q=(ui.q[kind]||'').toLowerCase().trim();
+ const txt=r=>{let t=JSON.stringify({...r,fotos:0,handtekening:0});['melder','eigenaar'].forEach(k=>{if(r[k]){const p=find('personen',r[k]);if(p)t+=' '+p.naam;}});if(r.chauffeur)t+=' '+vn(r.chauffeur);return t.toLowerCase();};
+ const rows=own(kind).filter(r=>(!f||r[s.filterKey]===f)&&(!q||txt(r).includes(q)));
+ if(kind==='vrijwilligers'||kind==='autos')return rows.sort((a,b)=>a.naam.localeCompare(b.naam));
+ return rows.sort((a,b)=>((b.datum||'')+(b.tijd||'')+b.id).localeCompare((a.datum||'')+(a.tijd||'')+a.id));}
+function renderRows(kind){const s=SCHEMA[kind];const rows=rowsFor(kind);
+ $('#tb').innerHTML=rows.length?rows.map(r=>`<tr data-open="${kind}:${esc(r.id)}" tabindex="0">${s.cols.map(([k])=>`<td${['meldingen','kmStand','uren'].includes(k)?' class="num"':''}>${cell(kind,r,k)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${s.cols.length}" class="empty">Niets gevonden. Pas het filter of de zoekterm aan.</td></tr>`;}
+
+/* ============ overzicht ============ */
+function bellerHtml(q,pick){const d=digits(q);if(d.length<4)return '<p class="hint">Typ minimaal 4 cijfers van het telefoonnummer.</p>';
+ const ps=own('personen').filter(p=>digits(p.telefoon).includes(d));
+ if(!ps.length)return `<p class="note">Onbekend nummer.${pick?' Vul de naam in, dan maken we een nieuwe persoon aan.':''}</p>`;
+ return `<div class="linked">${ps.map(p=>{const ms=own('meldingen').filter(m=>m.melder===p.id);const ws=own('weglopers').filter(w=>w.eigenaar===p.id);const open=own('ritten').filter(r=>r.eigenaar===p.id&&+r.kostenEigenaar>0&&!r.betaald);
+  return `<div class="ext" style="border-style:solid;flex-direction:column;align-items:stretch;gap:6px"><div><b>${esc(p.naam)}</b> <span class="muted">${esc(p.type)} · ${esc(p.plaats)} · ${esc(telOf(p.telefoon))}</span></div>
+  <div>${pill(`${ms.length} eerdere melding${ms.length===1?'':'en'}`,'')}${ws.map(w=>pill(`Eigenaar van wegloper ${w.naam}`,'warn')).join('')}${open.length?pill(`Openstaande betaling ${euro(open.reduce((s,r)=>s+(+r.kostenEigenaar),0))}`,'crit'):''}${ik.persoon===p.id?pill('Gekozen','ok'):''}</div>
+  ${ms.slice(-2).reverse().map(m=>`<div class="small muted">${esc(fmt(m.datum))}: ${esc(m.type)}, ${esc(m.soort)}, ${esc(m.status)}</div>`).join('')}
+  <div class="acts" style="margin:0">${pick?`<button class="btn small green" type="button" data-act="ikPersoon" data-id="${p.id}">Deze beller kiezen</button>`:''}<button class="btn small" type="button" data-open="personen:${p.id}">Openen</button></div></div>`;}).join('')}</div>`;}
+function matchBlock(){
+ const mine=own('meldingen').filter(m=>m.type==='Vermist'&&m.status!=='Afgerond').map(m=>[m,candidatesFor(m)]).filter(x=>x[1].length);
+ const others=state.meldingen.filter(m=>m.org!==ui.org&&m.type==='Vermist'&&m.status!=='Afgerond').map(m=>[m,candidatesFor(m).filter(c=>c.r.org===ui.org)]).filter(x=>x[1].length);
+ let h=mine.map(([m,l])=>`<div style="margin-bottom:14px"><div class="linked">${linkBtn('meldingen',m)}</div><p class="small muted" style="margin:6px 0 4px">Lijkt op:</p><div class="linked">${l.map(c=>c.r.org===ui.org?linkBtn(c.kind,c.r,'match'):extBox(c.kind,c.r)).join('')}</div></div>`).join('');
+ if(others.length)h+=`<h3 style="margin-top:6px">Gezocht door andere dierenambulances</h3>`+others.map(([m,l])=>`<div style="margin-bottom:14px">${extBox('meldingen',m)}<p class="small muted" style="margin:6px 0 4px">Lijkt op ons:</p><div class="linked">${l.map(c=>linkBtn(c.kind,c.r,'match')).join('')}</div></div>`).join('');
+ return h||'<p class="muted">Geen mogelijke matches op dit moment.</p>';}
+function renderOverzicht(){
+ const open=own('meldingen').filter(m=>m.status!=='Afgerond').sort((a,b)=>b.datum.localeCompare(a.datum));
+ const actief=own('ritten').filter(r=>r.status!=='Afgerond').sort((a,b)=>(a.status==='Onderweg'?0:1)-(b.status==='Onderweg'?0:1));
+ const binnen=own('dieren').filter(inOpvang);
+ const onbetaald=own('ritten').filter(r=>+r.kostenEigenaar>0&&!r.betaald);const som=onbetaald.reduce((s,r)=>s+(+r.kostenEigenaar),0);
+ const web=open.filter(m=>m.kanaal==='Website');
+ const d=nuDienst();const[dd,ddl]=nuDagdeel();
+ return head('Overzicht',`${fmtLong(TODAY)} · ${esc(myOrg().naam)}`,`<a class="btn" href="#kaart">Kaart</a><a class="btn primary" href="#intake">Nieuwe melding</a>`)+
+ `<div class="tiles">
+  <button type="button" class="card tile alert" data-act="go" data-v="meldingen"><div class="n">${open.length}</div><div class="l">Open meldingen, waarvan ${web.length} via de website</div></button>
+  <button type="button" class="card tile warnline" data-act="go" data-v="ritten"><div class="n">${actief.length}</div><div class="l">Ritten gepland of onderweg</div></button>
+  <button type="button" class="card tile" data-act="go" data-v="dieren"><div class="n">${binnen.length}</div><div class="l">Dieren nu in opvang</div></button>
+  <button type="button" class="card tile" data-act="go" data-v="${can('betalingen')!=='geen'?'betalingen':'ritten'}"><div class="n">${onbetaald.length}</div><div class="l">Onbetaalde ritten, samen ${euro(som)}</div></button>
+ </div>
+ <div class="grid2">
+  <div class="stack">
+   <section class="card pad"><h2>Nu op dienst</h2>${d?`<div class="kv"><dt>Dagdeel</dt><dd>${DAGDELEN.find(x=>x[0]===ddl)[1]} (${DAGDELEN.find(x=>x[0]===ddl)[2]})</dd><dt>Centralist</dt><dd>${esc(vn(d.centralist))||'<span class="muted">Niemand</span>'}</dd><dt>Chauffeur</dt><dd>${esc(vn(d.chauffeur))||'<span class="muted">Niemand</span>'} ${d.chauffeur&&seeContact()?esc(own('vrijwilligers').find(v=>v.id===d.chauffeur)?.telefoon||''):''}</dd><dt>Auto</dt><dd>${esc(an(d.auto))}</dd></div>`:`<p class="note crit">Er is nu niemand ingeroosterd.</p>`}<div class="acts"><a class="btn small" href="#dienst">Naar het rooster</a></div></section>
+   <section class="card pad"><h2>Beller herkennen</h2><input class="inp" id="bellerQ" type="tel" placeholder="Telefoonnummer" aria-label="Telefoonnummer beller" style="width:100%"><div id="bellerOut" style="margin-top:10px"><p class="hint">Typ minimaal 4 cijfers van het telefoonnummer.</p></div></section>
+   <section class="card pad"><h2>Ritten gepland en onderweg</h2><div class="linked">${actief.map(r=>linkBtn('ritten',r)).join('')||'<p class="muted">Geen actieve ritten.</p>'}</div></section>
+  </div>
+  <section class="card pad"><h2>Mogelijke matches vermist en gevonden</h2>${matchBlock()}<p class="note">Vergelijkt diersoort, kleur, afstand en datum, en chipnummer als dat bekend is. Werkt over de grenzen van de werkgebieden heen. Persoonsgegevens van andere dierenambulances blijven afgeschermd.</p></section>
+  <section class="card pad"><h2>Open meldingen</h2><div class="linked">${open.map(m=>linkBtn('meldingen',m)).join('')||'<p class="muted">Alles is afgehandeld.</p>'}</div></section>
+  <section class="card pad"><h2>Nu in opvang</h2><div class="linked">${binnen.sort((a,b)=>a.opvangIn.localeCompare(b.opvangIn)).map(x=>linkBtn('dieren',x)).join('')||'<p class="muted">Geen dieren in opvang.</p>'}</div></section>
+ </div>`;}
+
+/* ============ intake ============ */
+function outcome(){
+ const o={type:'',rit:'',advies:[],klaar:false};
+ switch(ik.onderwerp){
+  case 'vermist':o.type='Vermist';o.advies.push('Vraag naar chipnummer, kleur, kenmerken en sinds wanneer het dier weg is.');o.klaar=true;break;
+  case 'gevonden':
+   if(ik.gewond==='ja'){o.type='Ambulancerit';if(ik.dier==='wild'){o.rit='Normaal';o.advies.push('Wild dier: na ophalen naar de passende opvang.');o.klaar=true;}else if(ik.dier==='huisdier'){o.rit=ik.levens==='ja'?'Spoed':ik.levens==='nee'?'Normaal':'';o.klaar=!!o.rit;if(o.rit==='Spoed')o.advies.push('Spoed: stuur direct een chauffeur. Vraag de beller bij het dier te blijven.');}}
+   else if(ik.gewond==='nee'){if(ik.vinder==='houdt'){o.type='Gevonden';o.advies.push('Vraag de vinder het dier te laten scannen op een chip bij een dierenarts.');o.klaar=true;}else if(ik.vinder==='brengt'){o.type='Opvang/gebracht';o.advies.push('Spreek een tijd af waarop de vinder het dier komt brengen.');o.klaar=true;}else if(ik.vinder==='ophalen'){o.type='Opvang/gebracht';o.rit='Normaal';o.klaar=true;}}
+   break;
+  case 'dood':o.type='Ambulancerit';o.rit='Kadaver';o.advies.push('Vraag of er een halsband of penning te zien is. Na ophalen altijd de chip scannen.');o.klaar=true;break;
+  case 'taxi':o.type='Ambulancerit';o.rit='Besteld/taxi';o.advies.push('Besteld vervoer: de eigenaar betaalt. Na de rit kun je een betaallink sturen.');o.klaar=true;break;
+  case 'zorg':o.advies.push('Verwijs de beller naar 144 Red een dier, of 112 bij direct gevaar. Zorgmeldingen lopen intern via Mandy en Sang.');if(ik.intern==='ja'){o.type='Verwaarlozing/mishandeling';o.klaar=true;}break;
+  case 'info':o.type='Informatie/service';o.advies.push('Beantwoord de vraag of verwijs door, en leg kort vast wat je gedaan hebt.');o.klaar=true;break;
+ }
+ return o;}
+function qBlock(title,k,opts){return `<div class="iq"><h3>${title}</h3><div class="opts">${opts.map(([v,l,sub])=>`<button type="button" class="opt ${ik[k]===v?'on':''}" data-act="ik" data-k="${k}" data-v="${v}" aria-pressed="${ik[k]===v}"><b>${l}</b>${sub?`<span>${sub}</span>`:''}</button>`).join('')}</div></div>`;}
+function syncIntake(){[['tel','#ikTel'],['naam','#ikNaam'],['kleur','#ikKleur'],['plaats','#ikPlaats'],['adres','#ikAdres'],['oms','#ikOms'],['chip','#ikChip'],['chauffeur','#ikCh'],['auto','#ikAuto']].forEach(([k,s])=>{const el=$(s);if(el)ik[k]=el.value;});const ok=$('#ikOk');if(ok)ik.toestemming=ok.checked;}
+function renderIntake(){
+ const o=outcome();
+ let qs=qBlock('Waar gaat het over?','onderwerp',[['vermist','Dier vermist','Eigenaar zoekt zijn dier'],['gevonden','Dier gevonden','Levend dier aangetroffen'],['dood','Dood dier','Overleden dier ophalen'],['taxi','Vervoer voor eigen dier','Besteld, bijvoorbeeld naar de dierenarts'],['zorg','Verwaarlozing of mishandeling','Zorgen om een dier'],['info','Vraag of informatie','Geen dier in nood']]);
+ if(ik.onderwerp==='gevonden'){qs+=qBlock('Is het dier gewond of ziek?','gewond',[['ja','Ja'],['nee','Nee']]);
+  if(ik.gewond==='ja'){qs+=qBlock('Is het een huisdier of een wild dier?','dier',[['huisdier','Huisdier'],['wild','Wild dier','Egel, vogel, eend, vos']]);if(ik.dier==='huisdier')qs+=qBlock('Is het levensbedreigend?','levens',[['ja','Ja, spoed'],['nee','Nee']]);}
+  if(ik.gewond==='nee')qs+=qBlock('Wat kan de vinder doen?','vinder',[['houdt','Vinder houdt het dier','Wij registreren de melding'],['brengt','Vinder brengt het dier','Naar onze opvang'],['ophalen','Wij halen het op','Er wordt een rit gepland']]);}
+ if(ik.onderwerp==='zorg')qs+=qBlock('Toch intern vastleggen?','intern',[['nee','Nee, alleen doorverwezen'],['ja','Ja, vastleggen']]);
+ const p=plaatsBy(ik.plaats);
+ const dier=`<div class="iq"><h3>Gegevens</h3>
+  <div class="flabel" style="margin-bottom:6px">Diersoort</div><div class="tools">${SOORTEN.map(s=>`<button type="button" class="chip ${ik.soort===s?'on':''}" data-act="ik" data-k="soort" data-v="${s}">${s}</button>`).join('')}</div>
+  <div class="form"><div class="field"><label for="ikPlaats">Plaats</label><select id="ikPlaats"><option value="">Kies</option>${plaatsOpts().map(([v,t])=>`<option value="${esc(v)}" ${ik.plaats===v?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div class="field"><label for="ikAdres">Straat of locatie</label><input id="ikAdres" value="${esc(ik.adres||'')}"></div>
+  <div class="field"><label for="ikKleur">Kleur / aftekening</label><input id="ikKleur" value="${esc(ik.kleur||'')}"></div>
+  <div class="field"><label for="ikChip">Chipnummer (indien bekend)</label><input id="ikChip" inputmode="numeric" value="${esc(ik.chip||'')}"><div class="hint" id="ikChipInfo">${chipInfo(ik.chip,'')}</div></div>
+  <div class="field wide"><label for="ikOms">Omschrijving</label><textarea id="ikOms">${esc(ik.oms||'')}</textarea></div></div>
+  <div id="ikRoute" style="margin-top:12px">${routeHtml()}</div><div id="ikCheck" style="margin-top:12px">${checkHtml()}</div></div>`;
+ const beller=`<div class="iq"><h3>Wie belt er?</h3><div class="form"><div class="field"><label for="ikTel">Telefoonnummer</label><input id="ikTel" type="tel" value="${esc(ik.tel||'')}"></div><div class="field"><label for="ikNaam">Naam (bij nieuwe beller)</label><input id="ikNaam" value="${esc(ik.naam||'')}"></div></div><div id="ikBeller" style="margin-top:10px">${ik.tel?bellerHtml(ik.tel,true):'<p class="hint">De beller wordt herkend zodra je het nummer typt.</p>'}</div></div>`;
+ const d=nuDienst();
+ const ritSel=o.rit?`<div class="field"><label for="ikCh">Chauffeur</label><select id="ikCh">${own('vrijwilligers').filter(v=>v.rollen.includes('Chauffeur')).map(v=>`<option value="${v.id}" ${(ik.chauffeur||d?.chauffeur)===v.id?'selected':''}>${esc(v.naam)}${d?.chauffeur===v.id?' (op dienst)':''}</option>`).join('')}</select></div><div class="field"><label for="ikAuto">Auto</label><select id="ikAuto">${own('autos').map(a=>`<option value="${a.id}" ${(ik.auto||d?.auto)===a.id?'selected':''} ${autoStatus(a)!=='Beschikbaar'?'disabled':''}>${esc(a.naam)} (${autoStatus(a).toLowerCase()})</option>`).join('')}</select></div>`:'';
+ const route=p?orgForPc(p.pc):null;const buiten=route&&route.id!==ui.org;
+ const side=`<div class="card pad sticky outcome"><h2>Uitkomst</h2>
+  <div class="row"><span class="muted">Type melding</span><span>${o.type?pill(o.type,typeTone(o.type)):'<span class="muted">Nog niet bekend</span>'}</span></div>
+  <div class="row"><span class="muted">Rit</span><span>${o.rit?pill(o.rit,catTone(o.rit)):'<span class="muted">Geen</span>'}</span></div>
+  <div class="row"><span class="muted">Werkgebied</span><span>${route?esc(route.kort):'<span class="muted">Kies een plaats</span>'}</span></div>
+  ${o.advies.map(a=>`<p class="note info" style="margin-top:8px">${esc(a)}</p>`).join('')}
+  ${ritSel?`<div class="form" style="margin-top:12px;grid-template-columns:1fr">${ritSel}</div>`:''}
+  <div class="acts" style="margin-top:14px">${buiten?`<button class="btn primary" type="button" data-act="ikCreate" data-org="${route.id}">Doorzetten naar ${esc(route.kort)}</button>`:`<button class="btn primary" type="button" data-act="ikCreate" ${o.klaar?'':'disabled'}>${o.rit?'Melding en rit aanmaken':'Melding aanmaken'}</button>`}<button class="btn" type="button" data-act="ikReset">Opnieuw</button></div></div>`;
+ return head('Nieuwe melding','Stel de vragen van boven naar beneden. Het systeem kiest het meldingtype en de rit, en waarschuwt bij bekende weglopers en mogelijke matches.')+
+  `<div class="intake"><div class="card pad">${beller}${qs}${ik.onderwerp&&(ik.onderwerp!=='zorg'||ik.intern==='ja')?dier:''}</div>${side}</div>`;}
+function routeHtml(){const p=plaatsBy(ik.plaats);if(!p)return '';const o=orgForPc(p.pc);
+ if(!o)return `<p class="note warn">Postcode ${p.pc} valt bij geen enkele aangesloten dierenambulance.</p>`;
+ if(o.id===ui.org)return `<p class="note ok">Postcode ${p.pc} (${esc(p.g)}) valt in ons werkgebied.</p>`;
+ return `<div class="note warn">Postcode ${p.pc} (${esc(p.g)}) valt onder ${esc(o.naam)}. Zet de melding door, dan komt hij direct bij hen binnen.<label style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink)"><input type="checkbox" id="ikOk" ${ik.toestemming?'checked':''}> Beller geeft toestemming om naam en telefoonnummer door te geven</label></div>`;}
+function checkHtml(){if(!ik.soort||!ik.plaats)return '';const p=plaatsBy(ik.plaats);let h='';
+ const w=own('weglopers').filter(x=>x.soort===ik.soort&&x.gemeente===p.g);
+ if(w.length&&ik.onderwerp!=='vermist')h+=`<h3>Bekende weglopers in ${esc(p.g)}</h3><div class="linked">${w.map(x=>linkBtn('weglopers',x,'match')).join('')}</div>`;
+ if(ik.onderwerp==='vermist'){const tmp={id:'tmp',type:'Vermist',status:'Open',datum:TODAY,soort:ik.soort,kleur:ik.kleur,chip:ik.chip,lat:p.lat,lng:p.lng};const c=candidatesFor(tmp);
+  h+=`<h3 style="margin-top:8px">Mogelijke matches</h3>`+(c.length?`<div class="linked">${c.map(x=>x.r.org===ui.org?linkBtn(x.kind,x.r,'match'):extBox(x.kind,x.r)).join('')}</div>`:'<p class="muted">Nog geen gevonden dieren die hierop lijken.</p>');}
+ return h;}
+function ikCreate(target){syncIntake();const o=outcome();
+ if(!o.klaar||!o.type){toast('Beantwoord eerst de vragen.',true);return;}
+ if(!ik.soort){toast('Kies de diersoort.',true);return;}
+ if(!ik.plaats){toast('Kies de plaats.',true);$('#ikPlaats')?.focus();return;}
+ const doel=target||ui.org;let melder='';
+ if(doel===ui.org){if(ik.persoon)melder=ik.persoon;else if(ik.naam||digits(ik.tel)){const p={id:nextId('personen'),org:ui.org,naam:ik.naam||'Onbekende beller',type:'Particulier',telefoon:ik.tel||'',email:'',adres:'',plaats:ik.plaats,notitie:'Aangemaakt bij intake.'};state.personen.push(p);melder=p.id;}}
+ const m={id:nextId('meldingen'),org:doel,type:o.type,datum:TODAY,kanaal:doel===ui.org?'Telefoon':'Doorgezet',status:o.rit&&doel===ui.org?'In behandeling':'Open',soort:ik.soort,kleur:ik.kleur||'',chip:digits(ik.chip),plaats:ik.plaats,adres:ik.adres||'',melder,dier:'',omschrijving:ik.oms||'',actie:''};
+ if(doel!==ui.org){const pn=ik.persoon?find('personen',ik.persoon):null;m.doorgezet={van:ui.org,datum:TODAY,contact:ik.toestemming?{naam:pn?pn.naam:(ik.naam||''),telefoon:ik.tel||''}:null};m.actie=`Doorgezet door ${myOrg().naam}.`;}
+ applyGeo(m,true);state.meldingen.push(m);
+ let rit=null;
+ if(o.rit&&doel===ui.org){rit={id:nextId('ritten'),org:ui.org,categorie:o.rit,status:'Gepland',datum:TODAY,tijd:nowHM(),eind:'',chauffeur:ik.chauffeur||'',auto:ik.auto||'',van:[ik.adres,ik.plaats].filter(Boolean).join(', '),naar:o.rit==='Spoed'?'Dierenarts':'',gemeente:m.gemeente,km:0,kmStart:0,kmEind:0,melding:m.id,dier:'',eigenaar:o.rit==='Besteld/taxi'?melder:'',factuurGemeente:o.rit!=='Besteld/taxi',kostenEigenaar:0,verwijtbaar:false,betaald:false,fotos:[],chip:'',overdrachtAan:'',handtekening:'',notitie:'',betaallink:null};state.ritten.push(rit);}
+ const n=autoNotify();save();ik={};
+ if(doel!==ui.org){render();toast(`Melding ${m.id} doorgezet naar ${org(doel).naam}`);return;}
+ location.hash='meldingen';render();openRecord('meldingen',m.id);toast(`Melding ${m.id} aangemaakt${rit?` met rit ${rit.id}`:''}${n?`, ${n} melder${n>1?'s':''} geïnformeerd`:''}`);}
+
+/* ============ kaart ============ */
+const MAP={W:760,H:853,lat0:52.66,lat1:52.40,lng0:4.74,lng1:5.12};
+function proj(lat,lng){return[(lng-MAP.lng0)/(MAP.lng1-MAP.lng0)*MAP.W,(MAP.lat0-lat)/(MAP.lat0-MAP.lat1)*MAP.H];}
+function ritPos(r){const m=r.melding&&find('meldingen',r.melding);if(m&&m.lat)return m;const p=PLAATSEN.find(x=>x.g===r.gemeente);return p?{lat:p.lat,lng:p.lng}:null;}
+function renderKaart(){
+ const laag=ui.laag;const items=[];
+ if(laag!=='ritten')own('meldingen').filter(m=>m.status!=='Afgerond').forEach(m=>items.push({kind:'meldingen',r:m,pos:m,cls:m.type==='Vermist'?'t-vermist':m.type==='Gevonden'?'t-gevonden':m.type==='Opvang/gebracht'?'t-opvang':'t-rit',lbl:m.type[0]}));
+ if(laag!=='meldingen')own('ritten').filter(r=>r.status!=='Afgerond').forEach(r=>{const p=ritPos(r);if(p)items.push({kind:'ritten',r,pos:p,cls:r.categorie==='Spoed'?'t-spoed':'t-overig',lbl:'R',rit:true});});
+ if(ui.ander)state.meldingen.filter(m=>m.org!==ui.org&&m.status!=='Afgerond'&&['Vermist','Gevonden'].includes(m.type)).forEach(m=>items.push({kind:'meldingen',r:m,pos:m,ext:true,lbl:m.type[0]}));
+ const water=[[5.12,52.40],[5.00,52.40],[5.01,52.42],[5.04,52.45],[5.05,52.47],[5.075,52.49],[5.07,52.51],[5.06,52.52],[5.08,52.55],[5.095,52.58],[5.08,52.61],[5.07,52.63],[5.065,52.645],[5.09,52.66],[5.12,52.66]].map(([lng,lat])=>proj(lat,lng).map(n=>n.toFixed(1)).join(',')).join(' ');
+ const canal=[[4.74,52.415],[4.82,52.418],[4.90,52.414],[4.96,52.404],[5.00,52.40]].map(([lng,lat])=>proj(lat,lng).map(n=>n.toFixed(1)).join(',')).join(' ');
+ const ownG=myOrg().gemeenten;
+ const pl=PLAATSEN.map(p=>{const[x,y]=proj(p.lat,p.lng);const o=ownG.includes(p.g);return `<g class="pl ${o?'own':''}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o?4:3}"/><text x="${(x+7).toFixed(1)}" y="${(y-7).toFixed(1)}">${esc(p.n)}</text></g>`;}).join('');
+ const mk=items.map(it=>{const[x,y]=proj(it.pos.lat,it.pos.lng);const t=`translate(${x.toFixed(1)},${y.toFixed(1)})`;const title=`<title>${esc(it.r.id)} ${esc(it.kind==='ritten'?it.r.categorie:it.r.type)} ${esc(it.r.soort||'')}</title>`;
+  if(it.ext)return `<g class="mk ext" transform="${t}" data-act="extinfo" data-id="${esc(it.r.id)}">${title}<circle r="9"/><text>${it.lbl}</text></g>`;
+  return `<g class="mk" transform="${t}" data-open="${it.kind}:${esc(it.r.id)}" tabindex="0">${title}${it.rit?`<rect x="-10" y="-10" width="20" height="20" rx="5" class="${it.cls}"/>`:`<circle r="10" class="${it.cls}"/>`}<text>${it.lbl}</text></g>`;}).join('');
+ const list=items.filter(i=>!i.ext);
+ return head('Kaart',`Open meldingen en actieve ritten van ${esc(myOrg().naam)}. Klik op een punt om de details te openen.`)+
+ `<div class="tools">${[['alles','Alles'],['meldingen','Meldingen'],['ritten','Ritten']].map(([k,l])=>`<button type="button" class="chip ${laag===k?'on':''}" data-act="laag" data-v="${k}">${l}</button>`).join('')}<label class="small" style="display:flex;gap:6px;align-items:center;margin-left:8px"><input type="checkbox" id="kaartAnder" ${ui.ander?'checked':''}> Vermist en gevonden bij andere dierenambulances</label></div>
+ <div class="mapwrap"><div class="card" style="padding:8px"><svg class="map" viewBox="0 0 ${MAP.W} ${MAP.H}" role="img" aria-label="Kaart van het werkgebied"><rect class="land" width="${MAP.W}" height="${MAP.H}"/><polygon class="water" points="${water}"/><polyline class="canal" points="${canal}"/><text x="${proj(52.53,5.105)[0]}" y="${proj(52.53,5.105)[1]}" style="font:italic 13px var(--body);fill:var(--info)" text-anchor="middle" transform="rotate(-70 ${proj(52.53,5.105)[0]} ${proj(52.53,5.105)[1]})">Markermeer</text>${pl}${mk}</svg>
+ <div class="legend"><span><i style="background:#c97a00"></i>Vermist</span><span><i style="background:#2f6fca"></i>Gevonden</span><span><i style="background:#1f7a4d"></i>Opvang/gebracht</span><span><i style="background:#4a5a52"></i>Ambulancerit</span><span><i style="background:#b4232c;border-radius:3px"></i>Rit spoed</span><span><i style="background:#6b7b72;border-radius:3px"></i>Rit</span><span><i style="border:2px dashed var(--muted)"></i>Andere dierenambulance</span></div>
+ <p class="hint">Schematische kaart. In de echte versie komt hier een gewone straatkaart met de exacte locaties.</p></div>
+ <section class="card pad"><h2>Op de kaart (${list.length})</h2><div class="linked">${list.map(i=>linkBtn(i.kind,i.r)).join('')||'<p class="muted">Niets open.</p>'}</div></section></div>`;}
+
+/* ============ dienst ============ */
+function renderDienst(){
+ const ws=weekStart(ui.week);const days=[...Array(7)].map((_,i)=>addDays(ws,i));const[nd,ndd]=nuDagdeel();
+ const gaps=days.flatMap(d=>DAGDELEN.map(([dd])=>dienstVan(ui.org,d,dd))).filter(x=>!x||!x.chauffeur||!x.centralist).length;
+ const isCo=canEdit('dienst');
+ const rows=DAGDELEN.map(([dd,l,t])=>`<tr><th class="dd">${l}<div class="small muted" style="text-transform:none;letter-spacing:0;font-weight:400">${t}</div></th>${days.map(d=>{const x=dienstVan(ui.org,d,dd);const now=d===nd&&dd===ndd;const gap=!x||!x.chauffeur||!x.centralist;
+  return `<td><button type="button" class="cellbtn ${now?'now':''} ${gap?'gap':''}" data-act="dienst" data-d="${d}" data-dd="${dd}" ${isCo?'':'disabled'}>${x?`<span><span class="muted">C</span> <b>${esc(vn(x.centralist)||'Niemand')}</b></span><span><span class="muted">R</span> <b>${esc(vn(x.chauffeur)||'Niemand')}</b></span><span class="muted">${esc(an(x.auto))}</span>`:'<b>Niet ingeroosterd</b>'}${now?pill('Nu','brand'):''}</button></td>`;}).join('')}</tr>`).join('');
+ return head('Dienst en rooster',`Wie wanneer centralist (C) en chauffeur (R) is, en met welke auto. ${isCo?'Klik op een dagdeel om het rooster aan te passen.':'Je kunt het rooster alleen bekijken.'}`)+
+ `<div class="tools"><button class="btn small" type="button" data-act="week" data-v="-1">Vorige week</button><b>Week van ${fmtLong(ws)}</b><button class="btn small" type="button" data-act="week" data-v="1">Volgende week</button>${ui.week?'<button class="btn small" type="button" data-act="week" data-v="0">Deze week</button>':''}${gaps?pill(`${gaps} dagdelen niet compleet`,'crit'):pill('Rooster compleet','ok')}</div>
+ <div class="card tablewrap"><table class="roster"><thead><tr><th></th>${days.map(d=>`<th>${DAGEN[(new Date(d+'T12:00:00').getDay()+6)%7]} ${+d.slice(8)} ${MAANDEN[+d.slice(5,7)-1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;}
+function openDienst(d,dd){
+ const x=dienstVan(ui.org,d,dd)||{};cur={kind:'diensten',d,dd};
+ const sel=(id,l,rol,v)=>`<div class="field"><label for="${id}">${l}</label><select id="${id}"><option value="">Niemand</option>${own('vrijwilligers').filter(p=>p.actief&&p.rollen.includes(rol)).map(p=>`<option value="${p.id}" ${p.id===v?'selected':''}>${esc(p.naam)}</option>`).join('')}</select></div>`;
+ $('#dTitle').textContent=`${DAGDELEN.find(z=>z[0]===dd)[1]}dienst ${fmtLong(d)}`;
+ $('#dBody').innerHTML=`<div class="form">${sel('dsC','Centralist','Centralist',x.centralist)}${sel('dsR','Chauffeur','Chauffeur',x.chauffeur)}<div class="field wide"><label for="dsA">Auto</label><select id="dsA"><option value="">Geen</option>${own('autos').map(a=>`<option value="${a.id}" ${a.id===x.auto?'selected':''}>${esc(a.naam)} (${esc(a.status.toLowerCase())})</option>`).join('')}</select></div></div><p class="hint" style="margin-top:12px">Chauffeurs met een verlopen rijbewijs staan wel in de lijst, maar krijgen in het echte systeem een waarschuwing.</p>`;
+ $('#dFoot').innerHTML=`<button class="btn" type="button" data-act="close">Annuleren</button><button class="btn primary" type="button" data-act="dienstSave">Opslaan</button>`;openDrawer();}
+function dienstSave(){const{d,dd}=cur;let x=dienstVan(ui.org,d,dd);if(!x){x={id:`DI-${ui.org}-${d}-${dd}`,org:ui.org,datum:d,dagdeel:dd};state.diensten.push(x);}x.centralist=$('#dsC').value;x.chauffeur=$('#dsR').value;x.auto=$('#dsA').value;save();closeDrawer();render();toast('Rooster bijgewerkt');}
+
+/* ============ chauffeur ============ */
+let sigDirty=false;
+function renderChauffeur(){
+ const me=curChauffeur();const v=find('vrijwilligers',me);
+ const rs=own('ritten').filter(r=>r.chauffeur===me);
+ const act=rs.filter(r=>r.status==='Onderweg'),plan=rs.filter(r=>r.status==='Gepland').sort((a,b)=>(a.datum+a.tijd).localeCompare(b.datum+b.tijd)),klaar=rs.filter(r=>r.status==='Afgerond').sort((a,b)=>(b.datum+b.tijd).localeCompare(a.datum+a.tijd)).slice(0,4);
+ if(!ui.chRit||!rs.some(r=>r.id===ui.chRit&&r.status!=='Afgerond'))ui.chRit=(act[0]||plan[0]||{}).id||'';
+ const card=r=>{const open=r.id===ui.chRit;const m=r.melding&&find('meldingen',r.melding);const a=find('autos',r.auto);
+  const w=m?own('weglopers').filter(x=>x.soort===m.soort&&x.gemeente===m.gemeente):[];
+  let h=`<div class="card ritcard ${r.status==='Onderweg'?'active':''}"><div class="top"><span><span class="id">${esc(r.id)}</span> ${pill(r.categorie,catTone(r.categorie))}${pill(r.status,statusTone(r.status))}</span><span class="muted">${esc(fmt(r.datum))} ${esc(r.tijd||'')}</span></div>
+   <div><b>${esc(r.van)}</b> <span class="muted">naar</span> <b>${esc(r.naar||'nog onbekend')}</b></div>`;
+  if(!open)return h+`<button class="btn small" type="button" data-act="chRit" data-id="${r.id}">Openen</button></div>`;
+  h+=`<dl class="kv">${m?`<dt>Melding</dt><dd>${esc(m.type)}, ${esc(m.soort)}${m.kleur?' ('+esc(m.kleur.toLowerCase())+')':''}</dd><dt>Omschrijving</dt><dd>${esc(m.omschrijving||'')}</dd>`:''}<dt>Auto</dt><dd>${esc(a?a.naam:'Geen')} ${a?`<span class="muted">· ${a.kmStand.toLocaleString('nl-NL')} km</span>`:''}</dd></dl>`;
+  if(w.length)h+=`<p class="note warn">Bekende wegloper in ${esc(m.gemeente)}: ${w.map(x=>`${esc(x.naam)} (${esc(x.advies)})`).join('; ')}</p>`;
+  if(m&&m.lat)h+=`<a class="btn small" href="https://www.google.com/maps/search/?api=1&amp;query=${m.lat.toFixed(5)},${m.lng.toFixed(5)}" target="_blank" rel="noopener">Navigeer naar de locatie</a>`;
+  if(r.status==='Gepland')return h+`<button class="btn big primary edonly" type="button" data-act="ritStart" data-id="${r.id}">Rit starten</button><p class="hint" style="margin:0">Starttijd en kilometerstand worden automatisch ingevuld.</p></div>`;
+  const est=(r.kmStart||a?.kmStand||0)+Math.max(3,Math.round((m?8:6)));
+  h+=`<p class="note info">Gestart om ${esc(r.tijd)} bij ${(r.kmStart||0).toLocaleString('nl-NL')} km.</p>
+   <div class="field"><label for="chChip">Chipnummer scannen of invoeren</label><input id="chChip" inputmode="numeric" value="${esc(r.chip||'')}" placeholder="15 cijfers"><div class="hint" id="chChipInfo">${chipInfo(r.chip,r.dier)}</div><div class="hint">Een bluetooth-chiplezer typt het nummer vanzelf in dit veld.</div></div>
+   <div class="field"><span class="flabel">Foto's</span><div class="thumbs">${(r.fotos||[]).map((f,i)=>`<figure><img src="${f}" alt="Foto ${i+1}"><button type="button" data-act="chFotoDel" data-i="${i}" aria-label="Foto verwijderen">x</button></figure>`).join('')}</div><label class="btn small" style="width:max-content">Foto maken of kiezen<input type="file" id="chFoto" accept="image/*" capture="environment" multiple hidden></label></div>
+   <div class="field"><label for="chAan">Overgedragen aan</label><input id="chAan" value="${esc(r.overdrachtAan||'')}" placeholder="Bijvoorbeeld dierenarts of eigenaar"></div>
+   <div class="field"><span class="flabel">Handtekening voor ontvangst</span><canvas class="sig" id="sig" aria-label="Tekenvak voor handtekening"></canvas><div class="acts" style="margin-top:4px"><button class="btn small" type="button" data-act="sigClear">Wissen</button></div></div>
+   <div class="field"><label for="chKm">Kilometerstand bij afronden</label><input id="chKm" type="number" inputmode="numeric" value="${est}"></div>
+   <div class="field"><label for="chNot">Notitie</label><textarea id="chNot">${esc(r.notitie||'')}</textarea></div>
+   <button class="btn big green edonly" type="button" data-act="ritAfronden" data-id="${r.id}">Rit afronden</button></div>`;
+  return h;};
+ const u=curUser();const kies=!(u&&u.id===me)?`<label class="flabel" for="chSel">Bekijk ritten van</label><select id="chSel" class="inp">${own('vrijwilligers').filter(x=>x.rollen.includes('Chauffeur')).map(x=>`<option value="${x.id}" ${x.id===me?'selected':''}>${esc(x.naam)}</option>`).join('')}</select>`:'';
+ return head('Mijn ritten',`${esc(v?v.naam:'Geen chauffeur')} · ${fmtLong(TODAY)}`,kies)+
+  `<div class="phone stack">${act.length?`<h2 style="margin:0">Onderweg</h2>${act.map(card).join('')}`:''}<h2 style="margin:0">Gepland</h2>${plan.map(card).join('')||'<p class="muted">Geen geplande ritten.</p>'}
+  <h2 style="margin:0">Laatst afgerond</h2><div class="linked">${klaar.map(r=>`<div class="ext" style="border-style:solid"><span class="id">${esc(r.id)}</span>${pill(r.categorie,catTone(r.categorie))}<span>${esc(r.van)} naar ${esc(r.naar)}</span><span class="muted">${esc(fmt(r.datum))}</span>${r.handtekening?pill('Afgetekend','ok'):''}</div>`).join('')||'<p class="muted">Nog niets.</p>'}</div></div>`;}
+function initSig(){const c=$('#sig');if(!c)return;sigDirty=false;c.width=c.clientWidth;c.height=160;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.lineWidth=2.2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#14231b';let dr=false;
+ c.onpointerdown=e=>{dr=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(e.offsetX,e.offsetY);sigDirty=true;};
+ c.onpointermove=e=>{if(!dr)return;x.lineTo(e.offsetX,e.offsetY);x.stroke();};
+ c.onpointerup=c.onpointercancel=()=>{dr=false;};}
+function ritStart(id){const r=find('ritten',id);const a=find('autos',r.auto);r.status='Onderweg';r.datum=TODAY;r.tijd=nowHM();r.kmStart=a?a.kmStand:0;const m=r.melding&&find('meldingen',r.melding);if(m&&m.status==='Open')m.status='In behandeling';save();render();toast(`Rit ${r.id} gestart om ${r.tijd}`);}
+function ritAfronden(id){const r=find('ritten',id);const kmE=parseInt($('#chKm').value,10);
+ if(isNaN(kmE)||kmE<(r.kmStart||0)){toast('De kilometerstand moet hoger zijn dan bij de start.',true);$('#chKm').focus();return;}
+ r.chip=digits($('#chChip').value);r.overdrachtAan=$('#chAan').value.trim();r.notitie=$('#chNot').value.trim();
+ if(sigDirty)r.handtekening=$('#sig').toDataURL('image/png');
+ r.kmEind=kmE;r.km=kmE-(r.kmStart||0);r.eind=nowHM();r.status='Afgerond';
+ const a=find('autos',r.auto);if(a)a.kmStand=kmE;
+ if(r.dier&&r.chip){const d=find('dieren',r.dier);if(d&&!d.chip)d.chip=r.chip;}
+ save();ui.chRit='';render();toast(`Rit ${r.id} afgerond, ${r.km} km`);}
+function chipInfo(chip,selfId){const d=digits(chip);if(!d)return '';let h='';
+ if(d.length!==15)h+=pill(`${d.length} van 15 cijfers`,'warn')+' ';else h+=pill('Geldig formaat','ok')+(d.startsWith('528')?' Nederlands nummer. ':' ');
+ state.dieren.filter(x=>x.chip===d&&x.id!==selfId).forEach(x=>{h+=`<div>${pill('Bekend in Dierennetwerk','info')} ${esc(x.id)} ${esc(dierNaam(x))} bij ${esc(org(x.org).kort)}</div>`;});
+ state.meldingen.filter(x=>x.type==='Vermist'&&x.status!=='Afgerond'&&digits(x.chip)===d).forEach(x=>{h+=`<div>${pill('Als vermist gemeld','crit')} ${esc(x.id)} bij ${esc(org(x.org).kort)}</div>`;});
+ if(d.length===15)h+=` <a href="https://www.chipnummer.nl" target="_blank" rel="noopener">Zoek de eigenaar op chipnummer.nl</a>`;return h;}
+function addPhotos(files,arr,done){const list=[...files].slice(0,4);let left=list.length;if(!left)return;
+ list.forEach(f=>{const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);arr.push(c.toDataURL('image/jpeg',.7));if(--left===0)done();};img.onerror=()=>{if(--left===0)done();};img.src=rd.result;};rd.onerror=()=>{if(--left===0)done();};rd.readAsDataURL(f);});}
+
+/* ============ betalingen en berichten ============ */
+function renderBetalingen(){
+ const rs=own('ritten').filter(r=>+r.kostenEigenaar>0).sort((a,b)=>b.datum.localeCompare(a.datum));
+ const open=rs.filter(r=>!r.betaald);const som=open.reduce((s,r)=>s+(+r.kostenEigenaar),0);
+ return head('Betalingen','Ritten met kosten voor de eigenaar. Stuur een betaallink, dan ziet Mandy vanzelf wanneer er betaald is.')+
+ `<div class="tiles"><div class="card tile static alert"><div class="n">${euro(som)}</div><div class="l">Openstaand bij ${open.length} ritten</div></div><div class="card tile static"><div class="n">${open.filter(r=>r.betaallink).length}</div><div class="l">Betaallinks verstuurd, nog niet betaald</div></div><div class="card tile static"><div class="n">${rs.filter(r=>r.betaald).length}</div><div class="l">Betaald</div></div></div>
+ <div class="card tablewrap"><table><thead><tr><th>Rit</th><th>Datum</th><th>Eigenaar</th><th class="num">Bedrag</th><th>Status</th><th></th></tr></thead><tbody>${rs.map(r=>{const p=find('personen',r.eigenaar);
+  return `<tr><td><button class="btn small" type="button" data-open="ritten:${r.id}">${esc(r.id)}</button> ${pill(r.categorie,catTone(r.categorie))}${r.verwijtbaar?pill('Verwijtbaar','crit'):''}</td><td>${esc(fmt(r.datum))}</td><td>${p?esc(p.naam):'<span class="muted">Nog onbekend</span>'}</td><td class="num">${euro(r.kostenEigenaar)}</td>
+  <td>${r.betaald?pill('Betaald','ok'):r.betaallink?pill('Link verstuurd '+fmt(r.betaallink.verstuurd),'info'):pill('Open','warn')}</td>
+  <td><div class="acts edonly" style="margin:0">${!r.betaald&&p?`<button class="btn small" type="button" data-act="betaallink" data-id="${r.id}">${r.betaallink?'Opnieuw sturen':'Betaallink sturen'}</button>`:''}${!r.betaald?`<button class="btn small" type="button" data-act="betaald" data-id="${r.id}">Markeer betaald</button>`:''}</div></td></tr>`;}).join('')}</tbody></table></div>
+ <p class="note" style="margin-top:12px">In de echte versie maakt een betaalprovider de iDEAL-link en komt de betaalstatus automatisch binnen. De facturen aan gemeenten blijven via Mandy lopen.</p>`;}
+function betaallink(id){const r=find('ritten',id);const p=find('personen',r.eigenaar);if(!p)return;const url=`https://betaal.dierennetwerk.nl/${r.id.toLowerCase()}-${Math.abs(hash(r.id+Date.now())).toString(36).slice(0,5)}`;
+ r.betaallink={url,verstuurd:TODAY};addBericht(ui.org,p.naam,p.email?'E-mail':'SMS','Betaalverzoek rit '+r.id,`Beste ${p.naam.split(' ')[0]}, voor de rit van ${fmtLong(r.datum)} vragen wij een bijdrage van ${euro(r.kostenEigenaar)}. Betalen kan via iDEAL: ${url} Met vriendelijke groet, ${myOrg().naam}`,r.id);save();render();toast('Betaallink klaargezet in Berichten (simulatie)');}
+function renderBerichten(){const bs=own('berichten').slice().sort((a,b)=>(b.datum+b.tijd+b.id).localeCompare(a.datum+a.tijd+a.id));
+ return head('Berichten','Alles wat het systeem naar melders en eigenaren stuurt, zoals een melding van een mogelijke match of een betaalverzoek.')+
+ `<p class="note warn" style="margin:0 0 12px">In dit prototype wordt niets echt verstuurd. In de echte versie gaan deze berichten via sms of e-mail.</p>
+ <div class="card tablewrap"><table class="click"><thead><tr><th>Datum</th><th>Aan</th><th>Via</th><th>Onderwerp</th><th>Hoort bij</th><th>Status</th></tr></thead><tbody>${bs.map(b=>`<tr data-act="bericht" data-id="${b.id}" tabindex="0"><td>${esc(fmt(b.datum))} <span class="muted">${esc(b.tijd)}</span></td><td>${esc(b.aan)}</td><td>${esc(b.kanaal)}</td><td>${esc(b.onderwerp)}</td><td><span class="id">${esc(b.ref)}</span></td><td>${pill(b.status,'info')}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nog geen berichten.</td></tr>'}</tbody></table></div>`;}
+function openBericht(id){const b=find('berichten',id);cur=null;$('#dTitle').textContent=b.onderwerp;$('#dBody').innerHTML=`<dl class="kv"><dt>Aan</dt><dd>${esc(b.aan)}</dd><dt>Via</dt><dd>${esc(b.kanaal)}</dd><dt>Datum</dt><dd>${esc(fmtLong(b.datum))} ${esc(b.tijd)}</dd><dt>Hoort bij</dt><dd>${esc(b.ref)}</dd></dl><pre class="rep" style="margin-top:14px">${esc(b.tekst)}</pre>`;$('#dFoot').innerHTML=`<button class="btn" type="button" data-act="close">Sluiten</button>`;openDrawer();}
+
+/* ============ rapportage en gemeente ============ */
+function inPer(d,p){if(!d)return false;const y=TODAY.slice(0,4),mo=+TODAY.slice(5,7);if(p==='maand')return d.slice(0,7)===TODAY.slice(0,7);if(p==='kwartaal')return d.slice(0,4)===y&&Math.floor((+d.slice(5,7)-1)/3)===Math.floor((mo-1)/3);if(p==='jaar')return d.slice(0,4)===y;return true;}
+function perLabel(p){const mo=+TODAY.slice(5,7);return({maand:`${MAANDEN_L[mo-1]} ${TODAY.slice(0,4)}`,kwartaal:`Q${Math.floor((mo-1)/3)+1} ${TODAY.slice(0,4)}`,jaar:TODAY.slice(0,4),alles:'alle data'})[p];}
+function stats(o,g,p){const f=r=>r.org===o&&(!g||r.gemeente===g);const mel=state.meldingen.filter(r=>f(r)&&inPer(r.datum,p)),rit=state.ritten.filter(r=>f(r)&&r.status==='Afgerond'&&inPer(r.datum,p)),opv=state.dieren.filter(r=>f(r)&&r.opvangIn&&inPer(r.opvangIn,p));
+ return{mel,rit,opv,dagen:opv.reduce((s,x)=>s+opvangDagen(x),0),fact:rit.filter(x=>x.factuurGemeente).length,km:rit.reduce((s,x)=>s+(+x.km||0),0),herenigd:state.dieren.filter(r=>f(r)&&r.bestemming==='Eigenaar'&&inPer(r.opvangUit||r.opvangIn,p)).length};}
+const PER=[['maand','Deze maand'],['kwartaal','Dit kwartaal'],['jaar','Dit jaar'],['alles','Alles']];
+function perChips(){return PER.map(([k,l])=>`<button type="button" class="chip ${ui.periode===k?'on':''}" data-act="periode" data-v="${k}">${l}</button>`).join('');}
+function bars(list){const max=Math.max(1,...list.map(x=>x[1]));return `<div class="bars">${list.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><span class="track"><span class="fill" style="width:${n/max*100}%"></span></span><span class="v">${n}</span></div>`).join('')}</div>`;}
+function countBy(arr,k,keys){return keys.map(x=>[x,arr.filter(r=>r[k]===x).length]);}
+function kwartaalTekst(g){const s=stats(ui.org,g,ui.periode);const tl=countBy(s.mel,'type',activeTypes()).filter(x=>x[1]);const cl=countBy(s.rit,'categorie',activeCats()).filter(x=>x[1]);
+ return `Rapportage ${perLabel(ui.periode)} · Gemeente ${g}\n${myOrg().naam}\n\nMeldingen: ${s.mel.length}${tl.length?' ('+tl.map(x=>`${x[0]} ${x[1]}`).join(', ')+')':''}\nRitten: ${s.rit.length}${cl.length?' ('+cl.map(x=>`${x[0]} ${x[1]}`).join(', ')+')':''}\nRitten op factuur gemeente: ${s.fact}\nGereden kilometers: ${s.km}\nOpgevangen dieren: ${s.opv.length}, samen ${dg(s.dagen)} in opvang\nDieren terug bij de eigenaar: ${s.herenigd}\n\nDit overzicht bevat geen persoonsgegevens.`;}
+function renderRapportage(){
+ const o=myOrg();const rows=o.gemeenten.map(g=>({g,...stats(ui.org,g,ui.periode)}));const tot=k=>rows.reduce((s,r)=>s+(Array.isArray(r[k])?r[k].length:r[k]),0);
+ const all=stats(ui.org,null,ui.periode);const g=o.gemeenten.includes(ui.rapGem)?ui.rapGem:o.gemeenten[0];
+ return head('Rapportage','Inzicht voor de gemeenten en de eigen organisatie. De opvangcijfers onderbouwen wat we voor de gemeente doen.',`<button class="btn primary" type="button" data-act="export">Overzicht voor facturatie</button>`)+
+ `<div class="tools">${perChips()}<span class="muted">${esc(perLabel(ui.periode))}</span></div>
+ <section class="card" style="margin-bottom:16px"><div class="pad" style="padding-bottom:0"><h2>Per gemeente</h2></div><div class="tablewrap"><table><thead><tr><th>Gemeente</th><th class="num">Meldingen</th><th class="num">Ritten</th><th class="num">Op factuur gemeente</th><th class="num">Km</th><th class="num">Opgevangen</th><th class="num">Opvangdagen</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr><td>${esc(r.g)}</td><td class="num">${r.mel.length}</td><td class="num">${r.rit.length}</td><td class="num">${r.fact}</td><td class="num">${r.km}</td><td class="num">${r.opv.length}</td><td class="num">${r.dagen}</td></tr>`).join('')}</tbody>
+ <tfoot><tr><td>Totaal</td><td class="num">${tot('mel')}</td><td class="num">${tot('rit')}</td><td class="num">${tot('fact')}</td><td class="num">${tot('km')}</td><td class="num">${tot('opv')}</td><td class="num">${tot('dagen')}</td></tr></tfoot></table></div></section>
+ <div class="grid2"><section class="card pad"><h2>Ritten per categorie</h2>${bars(countBy(all.rit,'categorie',activeCats()))}</section><section class="card pad"><h2>Meldingen per kanaal</h2>${bars(countBy(all.mel,'kanaal',KANALEN))}</section>
+ <section class="card pad" style="grid-column:1/-1"><h2>Rapport voor de gemeente</h2><div class="tools"><label for="rapGem" class="flabel">Gemeente</label><select id="rapGem" class="inp">${o.gemeenten.map(x=>`<option ${x===g?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="btn small" type="button" data-act="copyRep">Kopiëren</button></div><pre class="rep" id="rep">${esc(kwartaalTekst(g))}</pre><p class="hint">Gemeenten kunnen deze cijfers ook zelf inzien met een eigen inlog, zie Gemeente-inzage.</p></section></div>`;}
+function renderGemeente(){const g=curGemeente();const s=stats(ui.org,g,ui.periode);
+ return head(`Gemeente ${esc(g)}`,`Inzage voor de gemeente in het werk van ${esc(myOrg().naam)}. Alleen cijfers, geen persoonsgegevens.`)+
+ `<div class="tools">${perChips()}<span class="muted">${esc(perLabel(ui.periode))}</span></div>
+ <div class="tiles"><div class="card tile static"><div class="n">${s.mel.length}</div><div class="l">Meldingen</div></div><div class="card tile static"><div class="n">${s.rit.length}</div><div class="l">Ritten, ${s.fact} op factuur</div></div><div class="card tile static"><div class="n">${s.opv.length}</div><div class="l">Dieren opgevangen</div></div><div class="card tile static"><div class="n">${s.dagen}</div><div class="l">Opvangdagen</div></div><div class="card tile static"><div class="n">${s.herenigd}</div><div class="l">Terug bij de eigenaar</div></div></div>
+ <div class="grid2"><section class="card pad"><h2>Meldingen per type</h2>${bars(countBy(s.mel,'type',activeTypes()))}</section><section class="card pad"><h2>Ritten per categorie</h2>${bars(countBy(s.rit,'categorie',activeCats()))}</section>
+ <section class="card pad" style="grid-column:1/-1"><h2>Rapport</h2><pre class="rep" id="rep">${esc(kwartaalTekst(g))}</pre><div class="acts"><button class="btn small" type="button" data-act="copyRep">Kopiëren</button></div></section></div>`;}
+function showExport(){const rows=own('ritten').filter(r=>inPer(r.datum,ui.periode)&&(r.factuurGemeente||+r.kostenEigenaar>0)).sort((a,b)=>a.datum.localeCompare(b.datum));
+ const lines=['Ritnr;Datum;Categorie;Gemeente;Factuur gemeente;Kosten eigenaar;Verwijtbaar;Betaald;Eigenaar/opdrachtgever',...rows.map(r=>{const p=r.eigenaar&&find('personen',r.eigenaar);return[r.id,r.datum,r.categorie,r.gemeente,r.factuurGemeente?'ja':'nee',String(+r.kostenEigenaar||0).replace('.',','),r.verwijtbaar?'ja':'nee',r.betaald?'ja':'nee',p?p.naam:''].join(';');})];
+ cur=null;$('#dTitle').textContent='Overzicht voor facturatie';
+ $('#dBody').innerHTML=`<p class="sub" style="margin:0 0 12px">${rows.length} ritten met kosten in ${esc(perLabel(ui.periode))}. De facturatie zelf regelt Mandy buiten Dierennetwerk. Kopieer dit overzicht en plak het in Excel of het facturatieprogramma.</p><textarea class="csv" id="csv" readonly aria-label="Exportgegevens">${esc(lines.join('\n'))}</textarea>`;
+ $('#dFoot').innerHTML=`<button class="btn" type="button" data-act="close">Sluiten</button><button class="btn primary" type="button" data-act="copy">Kopiëren</button>`;openDrawer();}
+
+/* ============ landelijk en website ============ */
+function renderLandelijk(){
+ const lijst=state.meldingen.filter(m=>['Vermist','Gevonden'].includes(m.type)&&m.status!=='Afgerond'&&(!ui.lfilter||m.type===ui.lfilter)).sort((a,b)=>b.datum.localeCompare(a.datum));
+ const opv=state.dieren.filter(inOpvang);
+ const perOrg=state.orgs.map(o=>[o,stats(o.id,null,ui.periode)]);
+ return head('Landelijk netwerk','Wat alle aangesloten dierenambulances met elkaar delen: vermiste en gevonden dieren, werkgebieden en anonieme cijfers. Persoonsgegevens blijven altijd bij de eigen organisatie.')+
+ `<div class="tiles"><div class="card tile static"><div class="n">${state.orgs.length}</div><div class="l">Aangesloten dierenambulances</div></div><div class="card tile static warnline"><div class="n">${state.meldingen.filter(m=>m.type==='Vermist'&&m.status!=='Afgerond').length}</div><div class="l">Dieren als vermist gemeld</div></div><div class="card tile static"><div class="n">${opv.length+state.meldingen.filter(m=>m.type==='Gevonden'&&m.status!=='Afgerond').length}</div><div class="l">Gevonden of in opvang</div></div></div>
+ <div class="grid2">
+ <section class="card" style="grid-column:1/-1"><div class="pad" style="padding-bottom:0"><h2>Gedeelde lijst vermist en gevonden</h2><div class="tools">${[['','Alles'],['Vermist','Vermist'],['Gevonden','Gevonden']].map(([k,l])=>`<button type="button" class="chip ${ui.lfilter===k?'on':''}" data-act="lfilter" data-v="${k}">${l}</button>`).join('')}</div></div>
+ <div class="tablewrap"><table><thead><tr><th>Datum</th><th>Type</th><th>Dier</th><th>Plaats</th><th>Dierenambulance</th><th>Matches</th></tr></thead><tbody>${lijst.map(m=>{const n=m.type==='Vermist'?candidatesFor(m).length:vermistVoor(m).length;
+  return `<tr><td>${esc(fmt(m.datum))}</td><td>${pill(m.type,typeTone(m.type))}</td><td>${esc(m.soort)}${m.kleur?' ('+esc(m.kleur.toLowerCase())+')':''}</td><td>${esc(m.plaats)}</td><td>${m.org===ui.org?`<button class="btn small" type="button" data-open="meldingen:${m.id}">${esc(org(m.org).kort)}</button>`:esc(org(m.org).kort)}</td><td>${n?pill(`${n} mogelijk`,'warn'):'<span class="muted">Geen</span>'}</td></tr>`;}).join('')}</tbody></table></div></section>
+ <section class="card pad"><h2>Werkgebied opzoeken</h2><label for="pcCheck" class="flabel">Postcode</label><input id="pcCheck" class="inp" inputmode="numeric" placeholder="Bijvoorbeeld 1506" style="width:100%;margin-top:4px"><div id="pcOut" style="margin-top:10px"><p class="hint">Een melding gaat automatisch naar de dierenambulance van dit werkgebied.</p></div>
+  <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Dierenambulance</th><th>Gemeenten</th><th>Postcodes</th></tr></thead><tbody>${state.orgs.map(o=>`<tr><td>${esc(o.naam)}<div class="small muted">${esc(o.telefoon)}</div></td><td>${esc(o.gemeenten.join(', '))}</td><td class="small">${esc(o.postcodes)}</td></tr>`).join('')}</tbody></table></div></section>
+ <section class="card pad"><h2>Cijfers per dierenambulance</h2><div class="tools">${perChips()}</div><div class="tablewrap"><table><thead><tr><th>Dierenambulance</th><th class="num">Meldingen</th><th class="num">Ritten</th><th class="num">Opgevangen</th><th class="num">Herenigd</th></tr></thead><tbody>${perOrg.map(([o,s])=>`<tr><td>${esc(o.kort)}</td><td class="num">${s.mel.length}</td><td class="num">${s.rit.length}</td><td class="num">${s.opv.length}</td><td class="num">${s.herenigd}</td></tr>`).join('')}</tbody></table></div><p class="hint">Anoniem: alleen aantallen. Handig voor fondsen, landelijke politiek en om van elkaar te leren.</p></section>
+ </div>`;}
+function renderWebsite(){
+ const L=ui.webLandelijk;const ds=state.dieren.filter(d=>d.publiek&&inOpvang(d)&&(L||d.org===ui.org));const ms=state.meldingen.filter(m=>m.type==='Gevonden'&&m.status!=='Afgerond'&&!m.dier&&(L||m.org===ui.org));
+ const wl=own('weglopers').filter(w=>w.opWebsite);const o=myOrg();
+ const c=(img,t,lines)=>`<div class="wc"><div class="img">${img}</div><div class="t"><b>${t}</b>${lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`;
+ return head('Publieke website','Zo verschijnen gevonden dieren automatisch op de website. Er staan geen namen, adressen of chipnummers op.')+
+ `<div class="tools"><button type="button" class="chip ${!L?'on':''}" data-act="webL" data-v="0">Website ${esc(o.kort)}</button><button type="button" class="chip ${L?'on':''}" data-act="webL" data-v="1">Landelijk portaal</button></div>
+ <div class="web"><div class="wh"><h2>${L?'Gevonden dieren in Nederland':'Gevonden dieren'}</h2><p>${L?'Alle aangesloten dierenambulances':esc(o.naam)}</p></div><div class="wb">
+ <div class="cards">${ds.map(d=>c(d.fotos&&d.fotos.length?`<img src="${d.fotos[0]}" alt="Foto van ${esc(d.soort.toLowerCase())}">`:placeholder(d.soort,56),`${esc(d.soort)}${d.kleur?', '+esc(d.kleur.toLowerCase()):''}`,[`Gevonden in ${esc(d.gemeente)} op ${esc(fmtLong(d.opvangIn))}`,`${esc(d.geslacht)}${d.ras?' · '+esc(d.ras):''}`,`Herken je dit dier? Bel ${esc(org(d.org).naam)}: ${esc(org(d.org).telefoon)}`])).join('')}
+ ${ms.map(m=>c(placeholder(m.soort,56),`${esc(m.soort)}${m.kleur?', '+esc(m.kleur.toLowerCase()):''}`,[`Gezien in ${esc(m.gemeente)} op ${esc(fmtLong(m.datum))}`,'Het dier is bij de vinder',`Bel ${esc(org(m.org).naam)}: ${esc(org(m.org).telefoon)}`])).join('')}</div>
+ ${!ds.length&&!ms.length?'<p>Er zijn op dit moment geen gevonden dieren.</p>':''}
+ ${!L&&wl.length?`<h3 style="margin-top:22px">Bekende dieren in de buurt</h3><p style="margin:0 0 10px;color:#55625a">Krijg je dit dier te zien? Dan hoef je ons niet te bellen.</p><div class="cards">${wl.map(w=>c(placeholder(w.soort,56),esc(w.naam),[esc(w.omschrijving),`${esc(w.wijk)}, ${esc(w.gemeente)}`])).join('')}</div>`:''}
+ </div></div><p class="hint" style="margin-top:10px">Zet bij een dier het vinkje "Tonen op de website" aan, dan verschijnt het hier. Zodra het dier uit de opvang gaat, verdwijnt het vanzelf.</p>`;}
+
+/* ============ instellingen ============ */
+function renderInstellingen(){const mt=state.cfg.meldingTypes,rc=state.cfg.ritCats,o=myOrg();
+ return head('Instellingen','Welke meldingtypes en ritcategorieën we gebruiken, wat er via de website binnenkomt en welk werkgebied bij ons hoort.')+
+ `<div class="grid2">
+ <section class="card"><div class="pad" style="padding-bottom:0"><h2>Meldingtypes</h2></div><div class="tablewrap"><table><thead><tr><th>Type</th><th>Actief</th><th>Webformulier</th><th>Toelichting</th></tr></thead>
+ <tbody>${mt.map((t,i)=>`<tr><td>${esc(t.key)}${t.nieuw?'<span class="tag-new">Nieuw</span>':''}</td><td><input type="checkbox" aria-label="${esc(t.key)} actief" data-cfg="meldingTypes:${i}:actief" ${t.actief?'checked':''}></td><td><input type="checkbox" aria-label="${esc(t.key)} via website" data-cfg="meldingTypes:${i}:web" ${t.web?'checked':''} ${t.locked?'disabled':''}></td><td class="small muted">${esc(t.note)}</td></tr>`).join('')}</tbody></table></div></section>
+ <section class="card"><div class="pad" style="padding-bottom:0"><h2>Ritcategorieën</h2></div><div class="tablewrap"><table><thead><tr><th>Categorie</th><th>Actief</th><th>Toelichting</th></tr></thead>
+ <tbody>${rc.map((t,i)=>`<tr><td>${esc(t.key)}</td><td><input type="checkbox" aria-label="${esc(t.key)} actief" data-cfg="ritCats:${i}:actief" ${t.actief?'checked':''}></td><td class="small muted">${esc(t.note)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:0 16px 16px">Uitgezette categorieën verdwijnen uit de keuzelijsten. Oude ritten blijven bewaard.</p></section>
+ <section class="card pad"><h2>Werkgebied ${esc(o.kort)}</h2><label for="orgPc" class="flabel">Postcodes (reeksen gescheiden door komma's)</label><input id="orgPc" class="inp" style="width:100%;margin-top:4px" value="${esc(o.postcodes)}"><p class="hint">Meldingen uit deze postcodes komen automatisch bij ${esc(o.naam)} binnen.</p></section>
+ <section class="card pad"><h2>Melders automatisch informeren</h2><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="autoInf" ${state.cfg.autoInformeren?'checked':''}> Stuur de melder van een vermist dier een bericht zodra er een mogelijke match is</label><p class="hint">Het bericht zegt alleen dat er mogelijk iets gevonden is. Wie het dier vond, blijft afgeschermd.</p></section>
+ <section class="card pad"><h2>Websitekoppeling</h2><p class="sub" style="margin:0 0 12px">Vermist- en gevondenmeldingen van de website komen direct als open melding binnen.</p><div class="acts edonly"><button class="btn" type="button" data-act="web" data-v="Gevonden">Testmelding gevonden</button><button class="btn" type="button" data-act="web" data-v="Vermist">Testmelding vermist</button></div></section>
+ <section class="card pad"><h2>Zorgmeldingen</h2><p class="sub" style="margin:0">Zorgmeldingen lopen via Mandy en Sang en komen niet via de website binnen. Melders verwijzen we door naar de juiste instantie.</p></section>
+ <section class="card pad"><h2>Voorbeelddata</h2><p class="sub" style="margin:0 0 12px">Zet alle fictieve gegevens terug naar de beginstand van het prototype.</p><button class="btn danger edonly" type="button" data-act="reset">Voorbeelddata herstellen</button></section></div>`;}
+function webTest(type){const kat=type==='Gevonden';const p={id:nextId('personen'),org:ui.org,naam:kat?'Lotte Hoekstra':'Bas Vermeer',type:'Particulier',telefoon:'06 12 34 59 99',email:'test@voorbeeld.nl',adres:'',plaats:kat?'Oostzaan':'Purmerend',notitie:'Aangemaakt via webformulier.'};state.personen.push(p);
+ const m={id:nextId('meldingen'),org:ui.org,type,datum:TODAY,kanaal:'Website',status:'Open',soort:kat?'Kat':'Hond',kleur:kat?'Grijs':'Bruin',chip:'',plaats:kat?'Oostzaan':'Purmerend',adres:kat?'Kerkbuurt':'Overwhere',melder:p.id,dier:'',omschrijving:kat?'Grijze kat met wit pootje zit al twee dagen in onze schuur.':'Bruine teckel, luistert naar Max. Ontsnapt via het tuinhek.',actie:''};
+ applyGeo(m,true);state.meldingen.push(m);const n=autoNotify();save();render();toast(`Webmelding ${m.id} is binnengekomen als open melding${n?', melder geïnformeerd':''}`);}
+
+/* ============ rechten en rollen ============ */
+function permSel(attr,val,mod,locked,allowEmpty){const opts=VIEWONLY.has(mod)?['geen','bekijken']:['geen','bekijken','bewerken'];
+ return `<select class="inp small" ${attr} ${locked||!canEdit('rechten')?'disabled':''} aria-label="${esc(MODLABEL[mod])}">${allowEmpty?`<option value="" ${!val?'selected':''}>Volgt rol</option>`:''}${opts.map(o=>`<option value="${o}" ${o===val?'selected':''}>${o==='geen'?'Geen':o==='bekijken'?'Bekijken':'Bewerken'}</option>`).join('')}</select>`;}
+function renderRechten(){
+ const RR=state.rechten,rol=ROLLEN,groups=[...SECTIONS,['Gegevens',['contact']]],me=curUser();
+ const matrix=`<table class="perm"><thead><tr><th>Onderdeel</th>${rol.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${groups.map(([sec,items])=>`<tr class="grp"><td colspan="${rol.length+1}">${sec}</td></tr>`+items.map(m=>`<tr><td>${esc(MODLABEL[m])}</td>${rol.map(r=>`<td>${permSel(`data-perm="${r}|${m}"`,RR.rollen[r][m],m,r==='Coördinator'&&m==='rechten')}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table>`;
+ const vs=own('vrijwilligers');const sel=vs.find(v=>v.id===ui.rUser)||vs[0];const ov=RR.overrides[sel.id]||{};const nOv=Object.keys(ov).length;
+ const per=`<table class="perm"><thead><tr><th>Onderdeel</th><th>Via rol</th><th>Afwijking</th><th>Resultaat</th></tr></thead><tbody>${groups.map(([sec,items])=>`<tr class="grp"><td colspan="4">${sec}</td></tr>`+items.map(m=>`<tr><td>${esc(MODLABEL[m])}</td><td>${lvPill(viaRol(sel,m))}</td><td>${permSel(`data-ovr="${sel.id}|${m}"`,ov[m]||'',m,me&&me.id===sel.id&&m==='rechten',true)}</td><td>${lvPill(permFor(sel,m))}${ov[m]?pill('Afwijkend','warn'):''}</td></tr>`).join('')).join('')}</tbody></table>`;
+ return head('Rechten en rollen','Bepaal per rol wat medewerkers mogen zien en bewerken. Per medewerker kun je daarvan afwijken, bijvoorbeeld een chauffeur die ook meldingen mag aannemen.')+
+ `${canEdit('rechten')?'':'<p class="note warn" style="margin:0 0 12px">Je kunt de rechten alleen bekijken.</p>'}
+ <div class="grid2">
+  <section class="card" style="grid-column:1/-1"><div class="pad" style="padding-bottom:0"><h2>Rechten per rol</h2><p class="hint" style="margin:0 0 10px">Iemand met meerdere rollen krijgt de ruimste rechten van die rollen. De rol van een medewerker stel je in bij Vrijwilligers.</p></div><div class="tablewrap">${matrix}</div></section>
+  <section class="card" style="grid-column:1/-1"><div class="pad" style="padding-bottom:0"><h2>Per medewerker</h2><div class="tools"><label for="rUser" class="flabel">Medewerker</label><select id="rUser" class="inp">${vs.map(v=>`<option value="${v.id}" ${v.id===sel.id?'selected':''}>${esc(v.naam)}${v.actief===false?' (inactief)':''}</option>`).join('')}</select></div>
+   <div class="acts" style="margin:0 0 10px">${sel.rollen.map(r=>pill(r,'brand')).join('')||pill('Geen rol','crit')}${sel.actief===false?pill('Inactief, geen toegang','crit'):''}${nOv?pill(`${nOv} afwijking${nOv>1?'en':''}`,'warn'):''}</div>
+   <div class="acts" style="margin:0 0 12px">${can('vrijwilligers')!=='geen'?`<button class="btn small" type="button" data-open="vrijwilligers:${sel.id}">Rollen wijzigen</button>`:''}<button class="btn small" type="button" data-act="asUser" data-id="${sel.id}">Bekijk als ${esc(sel.naam.split(' ')[0])}</button>${nOv&&canEdit('rechten')?`<button class="btn small" type="button" data-act="ovrReset" data-id="${sel.id}">Afwijkingen wissen</button>`:''}</div></div>
+   <div class="tablewrap">${per}</div></section>
+  <section class="card pad"><h2>Wijzigingen</h2>${RR.log.length?`<div class="linked">${RR.log.slice(-8).reverse().map(l=>`<div class="ext" style="border-style:solid"><span class="muted">${esc(fmt(l.datum))} ${esc(l.tijd)}</span><span>${esc(l.wat)}</span><span class="muted">door ${esc(l.door)}</span></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Nog geen wijzigingen.</p>'}<p class="hint">In de echte versie legt Dierennetwerk ook vast wie welke persoonsgegevens bekijkt.</p></section>
+  <section class="card pad"><h2>In de echte versie</h2><p class="sub" style="margin:0">Elke medewerker logt in met een eigen account en tweestapsverificatie. Rechten gelden per dierenambulance. Zet je iemand bij Vrijwilligers op inactief, dan vervalt de toegang direct.</p></section>
+ </div>`;}
+function rerender(){const m=$('#main'),st=m.scrollTop;render();m.scrollTop=st;}
+
+/* ============ detailpaneel ============ */
+let cur=null;
+function openDrawer(){$('#drawer').classList.add('open');$('#scrim').classList.add('open');$('#dBody').scrollTop=0;}
+function closeDrawer(){$('#drawer').classList.remove('open');$('#scrim').classList.remove('open');cur=null;}
+function optList(f){if(f.t==='ref')return own(f.ref).filter(f.rf||(()=>true)).map(x=>[x.id,refText(f.ref,x)]);if(f.t==='plaats')return plaatsOpts();return(typeof f.o==='function'?f.o():f.o).map(o=>[o,o]);}
+function fieldHtml(f,r){
+ if(f.t==='head')return `<div class="field wide"><h3 class="fh">${f.l}</h3></div>`;
+ const id='f_'+f.k,v=r[f.k]??'';
+ if(cur&&cur.mask&&['telefoon','email','adres'].includes(f.k))return `<div class="field ${f.wide?'wide':''}"><span class="flabel">${f.l}</span><input value="Afgeschermd" disabled aria-label="${f.l} afgeschermd"></div>`;
+ if(f.t==='check')return `<div class="field check ${f.wide?'wide':''}"><input type="checkbox" id="${id}" ${v?'checked':''}><label for="${id}">${f.l}</label></div>`;
+ if(f.t==='multi')return `<div class="field ${f.wide?'wide':''}"><span class="flabel">${f.l}</span><div class="multi" id="${id}">${f.o.map(o=>`<label><input type="checkbox" value="${esc(o)}" ${(v||[]).includes(o)?'checked':''}> ${esc(o)}</label>`).join('')}</div></div>`;
+ if(f.t==='fotos')return `<div class="field wide"><span class="flabel">${f.l}</span><div class="thumbs" id="fotoGal">${fotoGal()}</div><label class="btn small edonly" style="width:max-content">Foto toevoegen<input type="file" id="f_fotos_in" accept="image/*" capture="environment" multiple hidden></label></div>`;
+ if(f.t==='chip')return `<div class="field ${f.wide?'wide':''}"><label for="${id}">${f.l}</label><input id="${id}" inputmode="numeric" value="${esc(v)}" placeholder="15 cijfers"><div class="hint" id="f_chip_info">${chipInfo(v,r.id)}</div></div>`;
+ let input;
+ if(f.t==='select'||f.t==='ref'||f.t==='plaats'){let opts=optList(f);if(v&&!opts.some(o=>o[0]===v))opts=[[v,f.t==='ref'?(find(f.ref,v)?refText(f.ref,find(f.ref,v)):v):v+' (niet actief)'],...opts];
+  input=`<select id="${id}"><option value="">${f.t==='ref'?'Niet gekoppeld':'Kies'}</option>${opts.map(([val,t])=>`<option value="${esc(val)}" ${val===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;}
+ else if(f.t==='textarea')input=`<textarea id="${id}">${esc(v)}</textarea>`;
+ else input=`<input id="${id}" type="${f.t}" value="${esc(v)}" ${f.t==='number'?'min="0" step="any"':''}>`;
+ return `<div class="field ${f.wide?'wide':''}"><label for="${id}">${f.l}</label>${input}</div>`;}
+function fotoGal(){return (cur&&cur.fotos||[]).map((f,i)=>`<figure><img src="${f}" alt="Foto ${i+1}"><button type="button" class="edonly" data-act="fotoDel" data-i="${i}" aria-label="Foto verwijderen">x</button></figure>`).join('')||'<span class="hint">Nog geen foto\'s.</span>';}
+function sec(t,items,extra){return `<div class="section"><h3>${t}</h3>${items.length?`<div class="linked">${items.join('')}</div>`:'<p class="muted" style="margin:0">Nog niets gekoppeld.</p>'}${extra||''}</div>`;}
+function related(kind,r){
+ let h='';
+ if(kind==='meldingen'){
+  if(r.doorgezet)h+=`<p class="note info" style="margin-top:18px">Doorgezet door ${esc(org(r.doorgezet.van).naam)} op ${esc(fmtLong(r.doorgezet.datum))}.${r.doorgezet.contact?` Contact melder: ${esc(r.doorgezet.contact.naam)}, ${esc(r.doorgezet.contact.telefoon)} (gedeeld met toestemming).`:' Melder gaf geen toestemming om contactgegevens te delen.'}</p>`;
+  const c=candidatesFor(r);
+  if(c.length){const p=r.melder&&find('personen',r.melder);h+=`<div class="section"><h3>Mogelijke matches</h3><div class="linked">${c.map(x=>{const done=(r.geinformeerd||[]).includes(x.r.id);return (x.r.org===ui.org?linkBtn(x.kind,x.r,'match'):extBox(x.kind,x.r))+(x.chip?`<div>${pill('Zelfde chipnummer','crit')}</div>`:'')+`<div class="acts" style="margin:0 0 6px">${done?pill('Melder geïnformeerd','ok'):p?`<button class="btn small edonly" type="button" data-act="informeer" data-c="${x.r.id}">Melder informeren</button>`:'<span class="small muted">Geen melder gekoppeld om te informeren</span>'}</div>`;}).join('')}</div></div>`;}
+  const v=vermistVoor(r);if(v.length)h+=`<div class="section"><h3>Wordt mogelijk vermist</h3><div class="linked">${v.map(x=>linkBtn('meldingen',x,'match')).join('')}</div></div>`;
+  if(r.type!=='Vermist'&&r.status!=='Afgerond'){const w=own('weglopers').filter(x=>x.soort===r.soort&&x.gemeente===r.gemeente);if(w.length)h+=`<div class="section"><h3>Bekende weglopers in deze gemeente</h3><div class="linked">${w.map(x=>linkBtn('weglopers',x,'match')).join('')}</div></div>`;}
+  const d=r.dier&&find('dieren',r.dier),p=r.melder&&find('personen',r.melder);
+  h+=sec('Gekoppeld',[...(d?[linkBtn('dieren',d)]:[]),...(p?[linkBtn('personen',p)]:[]),...own('ritten').filter(x=>x.melding===r.id).map(x=>linkBtn('ritten',x)),...own('berichten').filter(b=>b.ref===r.id).map(b=>`<button type="button" data-act="bericht" data-id="${b.id}">${pill('Bericht','info')} ${esc(b.onderwerp)} <span class="muted">aan ${esc(b.aan)}</span></button>`)],
+   `<div class="acts edonly"><button class="btn small" type="button" data-act="mk" data-v="rit">Rit aanmaken</button>${!r.dier?'<button class="btn small" type="button" data-act="mk" data-v="dier">Dier registreren en koppelen</button>':''}</div>`);
+  if(r.status!=='Afgerond')h+=`<div class="section edonly"><h3>Doorzetten naar andere dierenambulance</h3><div class="form"><div class="field"><label for="dzOrg">Naar</label><select id="dzOrg">${state.orgs.filter(o=>o.id!==ui.org).map(o=>`<option value="${o.id}" ${orgForPc(r.postcode)?.id===o.id?'selected':''}>${esc(o.naam)}</option>`).join('')}</select></div><div class="field check" style="align-self:end"><input type="checkbox" id="dzOk"><label for="dzOk">Melder gaf toestemming om contactgegevens te delen</label></div></div><div class="acts"><button class="btn small" type="button" data-act="doorzetten">Doorzetten</button>${orgForPc(r.postcode)&&orgForPc(r.postcode).id!==ui.org?pill('Valt buiten ons werkgebied','warn'):''}</div></div>`;}
+ if(kind==='ritten'){const items=[];[['melding','meldingen'],['dier','dieren'],['eigenaar','personen']].forEach(([k,kk])=>{const x=r[k]&&find(kk,r[k]);if(x)items.push(linkBtn(kk,x));});h+=sec('Gekoppeld',items);
+  if(r.handtekening)h+=`<div class="section"><h3>Handtekening ${r.overdrachtAan?'van '+esc(r.overdrachtAan):''}</h3><img src="${r.handtekening}" alt="Handtekening" style="max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff"></div>`;
+  if(r.kmStart)h+=`<p class="note" style="margin-top:14px">Kilometerstand ${r.kmStart.toLocaleString('nl-NL')}${r.kmEind?` tot ${r.kmEind.toLocaleString('nl-NL')}`:''}.</p>`;}
+ if(kind==='dieren'){
+  if(r.opvangIn)h+=`<p class="note info" style="margin-top:18px">${inOpvang(r)?`Sinds ${fmtLong(r.opvangIn)} in opvang, nu ${dg(opvangDagen(r))}.`:`${dg(opvangDagen(r))} in opvang geweest, tot ${fmtLong(r.opvangUit)}.`}</p>`;
+  const v=vermistVoor(r);if(v.length)h+=`<div class="section"><h3>Wordt mogelijk vermist</h3><div class="linked">${v.map(x=>linkBtn('meldingen',x,'match')).join('')}</div></div>`;
+  const e=r.eigenaar&&find('personen',r.eigenaar);
+  h+=sec('Gekoppeld',[...(e?[linkBtn('personen',e)]:[]),...own('meldingen').filter(x=>x.dier===r.id).map(x=>linkBtn('meldingen',x)),...own('ritten').filter(x=>x.dier===r.id).map(x=>linkBtn('ritten',x))]);}
+ if(kind==='personen')h+=sec('Komt voor in',[...own('meldingen').filter(x=>x.melder===r.id).map(x=>linkBtn('meldingen',x)),...own('ritten').filter(x=>x.eigenaar===r.id).map(x=>linkBtn('ritten',x)),...own('dieren').filter(x=>x.eigenaar===r.id).map(x=>linkBtn('dieren',x)),...own('weglopers').filter(x=>x.eigenaar===r.id).map(x=>linkBtn('weglopers',x))]);
+ if(kind==='weglopers'){const e=r.eigenaar&&find('personen',r.eigenaar);h+=sec('Eigenaar',e?[linkBtn('personen',e)]:[]);}
+ if(kind==='autos'){h+=`<div class="section"><h3>Schades</h3>${(r.schades||[]).length?`<div class="linked">${r.schades.map(s=>`<div class="ext" style="border-style:solid"><span class="muted">${esc(fmtLong(s.datum))}</span><span>${esc(s.omschrijving)}</span></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Geen schades gemeld.</p>'}
+  <div class="form edonly" style="margin-top:10px"><div class="field"><label for="schD">Datum</label><input id="schD" type="date" value="${TODAY}"></div><div class="field"><label for="schO">Omschrijving</label><input id="schO"></div></div><div class="acts edonly"><button class="btn small" type="button" data-act="schadeAdd">Schade toevoegen</button></div></div>`;
+  h+=sec('Laatste ritten',own('ritten').filter(x=>x.auto===r.id).sort((a,b)=>(b.datum+b.tijd).localeCompare(a.datum+a.tijd)).slice(0,5).map(x=>linkBtn('ritten',x)));}
+ if(kind==='vrijwilligers'){const ws=weekStart(0);const ds=own('diensten').filter(d=>d.datum>=ws&&d.datum<addDays(ws,7)&&(d.chauffeur===r.id||d.centralist===r.id)).sort((a,b)=>a.datum.localeCompare(b.datum));
+  h+=`<div class="section"><h3>Diensten deze week</h3>${ds.length?`<div class="linked">${ds.map(d=>`<div class="ext" style="border-style:solid"><span>${esc(fmtLong(d.datum))}</span><span>${DAGDELEN.find(x=>x[0]===d.dagdeel)[1]}</span>${pill(d.chauffeur===r.id?'Chauffeur':'Centralist',d.chauffeur===r.id?'info':'')}<span class="muted">${esc(an(d.auto))}</span></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Geen diensten.</p>'}<p class="note" style="margin-top:10px">${uren(r)} uur gedraaid in ${MAANDEN_L[+TODAY.slice(5,7)-1]}.</p></div>`;
+  const mods=[...SECTIONS.flatMap(x=>x[1]),'contact'];const ed=mods.filter(m=>permFor(r,m)==='bewerken').length,bk=mods.filter(m=>permFor(r,m)==='bekijken').length,ov=Object.keys(state.rechten.overrides[r.id]||{}).length;
+  h+=`<div class="section"><h3>Rechten</h3><p class="sub" style="margin:0 0 8px">Mag ${ed} onderdelen bewerken en ${bk} alleen bekijken${ov?`, met ${ov} afwijking${ov>1?'en':''} van de rol`:''}. ${permFor(r,'contact')==='geen'?'Ziet geen contactgegevens.':''}</p>${can('rechten')!=='geen'?`<button class="btn small" type="button" data-act="toRechten" data-id="${r.id}">Rechten bekijken of aanpassen</button>`:''}</div>`;}
+ return h;}
+function openRecord(kind,id,prefill,link){
+ const s=SCHEMA[kind];if(!s)return;const isNew=!id;
+ const base=isNew?null:find(kind,id);if(!isNew&&(!base||base.org!==ui.org))return;
+ const mod=KMOD[kind];if(can(mod)==='geen'){toast(`Je hebt geen toegang tot ${VIEWS[mod].toLowerCase()}.`,true);return;}
+ const ro=!canEdit(mod);if(isNew&&ro)return;
+ const r=isNew?{...s.defaults(),...(prefill||{})}:{...base};
+ cur={kind,id:isNew?null:id,link:link||null,fotos:[...(r.fotos||[])],ro,mask:(kind==='personen'||kind==='vrijwilligers')&&!seeContact()};
+ $('#dTitle').innerHTML=isNew?`Nieuwe ${esc(s.one.toLowerCase())}`:`${esc(s.one)} <span class="id">${esc(id)}</span>`;
+ $('#dBody').innerHTML=(PRIV[kind]?`<p class="note priv" style="margin:0 0 14px">${PRIV[kind]}</p>`:'')+`<form class="form" id="frm" novalidate>${s.fields.map(f=>fieldHtml(f,r)).join('')}</form>`+(isNew?'':related(kind,r));
+ $('#dFoot').innerHTML=ro?`<span class="left">${pill('Alleen bekijken','info')}</span><button class="btn" type="button" data-act="close">Sluiten</button>`:`${isNew?'':'<button class="btn danger left" type="button" data-act="del">Verwijderen</button>'}<button class="btn" type="button" data-act="close">Annuleren</button><button class="btn primary" type="button" data-act="save">${isNew?'Aanmaken':'Opslaan'}</button>`;
+ if(ro){$('#frm').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true);$('#dBody').querySelectorAll('.edonly').forEach(e=>e.remove());}
+ openDrawer();}
+function readForm(s){const data={};s.fields.forEach(f=>{if(f.t==='head')return;if(f.t==='fotos'){data.fotos=[...cur.fotos];return;}const el=$('#f_'+f.k);if(!el)return;
+ if(f.t==='multi')data[f.k]=[...el.querySelectorAll('input:checked')].map(x=>x.value);
+ else if(f.t==='check')data[f.k]=el.checked;else if(f.t==='number')data[f.k]=el.value===''?0:+el.value;else if(f.t==='chip')data[f.k]=digits(el.value);else data[f.k]=el.value.trim();});return data;}
+function saveRecord(){
+ if(cur.ro)return;const{kind,id,link}=cur;const s=SCHEMA[kind];const data=readForm(s);
+ const miss=(s.required||[]).filter(k=>!data[k]);
+ if(miss.length){const f=s.fields.find(x=>x.k===miss[0]);toast(`Vul eerst "${f.l}" in.`,true);$('#f_'+miss[0])?.focus();return;}
+ if(kind==='meldingen'&&data.kanaal==='Website'){const t=state.cfg.meldingTypes.find(x=>x.key===data.type);if(t&&!t.web){toast(`Een melding "${data.type}" kan niet via de website binnenkomen. Kies een ander kanaal.`,true);$('#f_kanaal').focus();return;}}
+ if(kind==='dieren'&&data.opvangUit&&data.opvangIn&&data.opvangUit<data.opvangIn){toast('De uit-datum ligt voor de in-datum.',true);$('#f_opvangUit').focus();return;}
+ let r;if(id){r=find(kind,id);Object.assign(r,data);}else{r={id:nextId(kind),org:ui.org,...data};if(kind==='autos')r.schades=[];state[kind].push(r);}
+ if(kind==='meldingen'||kind==='dieren')applyGeo(r,false);
+ if(!id&&link){const t=find(link.kind,link.id);if(t)t[link.field]=r.id;}
+ const n=autoNotify();save();const label=`${s.one} ${r.id} ${id?'opgeslagen':'aangemaakt'}${n?`, ${n} melder${n>1?'s':''} geïnformeerd`:''}`;
+ if(!id&&link){render();openRecord(link.kind,link.id);}else{closeDrawer();render();}toast(label);}
+function deleteRecord(btn){
+ if(!btn.classList.contains('armed')){btn.classList.add('armed');btn.textContent='Zeker weten? Klik nogmaals';return;}
+ const{kind,id}=cur;state[kind]=state[kind].filter(r=>r.id!==id);
+ const refs={personen:[['meldingen','melder'],['ritten','eigenaar'],['dieren','eigenaar'],['weglopers','eigenaar']],dieren:[['meldingen','dier'],['ritten','dier']],meldingen:[['ritten','melding']],vrijwilligers:[['ritten','chauffeur'],['diensten','chauffeur'],['diensten','centralist']],autos:[['ritten','auto'],['diensten','auto']]}[kind]||[];
+ refs.forEach(([k,f])=>state[k].forEach(x=>{if(x[f]===id)x[f]='';}));save();closeDrawer();render();toast(`${SCHEMA[kind].one} ${id} verwijderd`);}
+function doorzetten(){const m=find('meldingen',cur.id);const to=$('#dzOrg').value;const ok=$('#dzOk').checked;const p=m.melder&&find('personen',m.melder);
+ m.doorgezet={van:ui.org,datum:TODAY,contact:ok&&p?{naam:p.naam,telefoon:p.telefoon}:null};m.org=to;m.melder='';m.dier='';m.status='Open';m.actie=(m.actie?m.actie+' ':'')+`Doorgezet door ${myOrg().naam}.`;
+ autoNotify();save();closeDrawer();render();toast(`Melding ${m.id} doorgezet naar ${org(to).naam}`);}
+
+/* ============ render ============ */
+const R={rechten:renderRechten,geentoegang:()=>head('Geen toegang','Deze medewerker heeft nog geen rechten in Dierennetwerk. Vraag de coördinator om rechten toe te kennen.'),overzicht:renderOverzicht,intake:renderIntake,kaart:renderKaart,dienst:renderDienst,chauffeur:renderChauffeur,betalingen:renderBetalingen,berichten:renderBerichten,rapportage:renderRapportage,gemeente:renderGemeente,landelijk:renderLandelijk,website:renderWebsite,instellingen:renderInstellingen};
+function render(){if(!loggedIn()){$('#app').hidden=true;$('#login').hidden=false;renderLogin();document.title='Inloggen · Dierennetwerk';return;}
+ $('#login').hidden=true;$('#app').hidden=false;document.title='Dierennetwerk';
+ const v=view();renderSide();const m=$('#main');
+ if(LISTVIEWS[v]){m.innerHTML=renderList(LISTVIEWS[v]);renderRows(LISTVIEWS[v]);}else m.innerHTML=(R[v]||renderOverzicht)();
+ if(!LISTVIEWS[v]&&!canEdit(v)){m.querySelectorAll('.edonly').forEach(e=>e.remove());if(v==='instellingen')m.querySelectorAll('input').forEach(i=>i.disabled=true);}
+ if(v==='chauffeur')initSig();$('#side').classList.remove('open');}
+
+/* ============ events ============ */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-open],[data-act]');if(!t||t.disabled)return;
+ if(t.dataset.open&&!t.dataset.act){const i=t.dataset.open.indexOf(':');openRecord(t.dataset.open.slice(0,i),t.dataset.open.slice(i+1));return;}
+ const a=t.dataset.act,v=t.dataset.v;
+ switch(a){
+  case 'new':openRecord(t.dataset.k);break;
+  case 'filter':ui.filter[t.dataset.k]=v;render();break;
+  case 'go':location.hash=v;break;
+  case 'save':saveRecord();break;
+  case 'close':closeDrawer();break;
+  case 'del':deleteRecord(t);break;
+  case 'mk':{const m=find('meldingen',cur.id);const d=nuDienst();
+   if(v==='rit')openRecord('ritten',null,{melding:m.id,dier:m.dier,gemeente:m.gemeente,van:[m.adres,m.plaats].filter(Boolean).join(', '),categorie:m.type==='Ambulancerit'?'Normaal':'',chauffeur:d?.chauffeur||'',auto:d?.auto||''});
+   else openRecord('dieren',null,{soort:m.soort,kleur:m.kleur,plaats:m.plaats,chip:m.chip||'',opvangIn:m.type==='Opvang/gebracht'?TODAY:''},{kind:'meldingen',id:m.id,field:'dier'});break;}
+  case 'informeer':{const m=find('meldingen',cur.id);const c=candidatesFor(m).find(x=>x.r.id===t.dataset.c);if(c&&informeer(m,c)){save();openRecord('meldingen',m.id);toast('Bericht aan de melder klaargezet (simulatie)');}break;}
+  case 'doorzetten':doorzetten();break;
+  case 'schadeAdd':{const au=find('autos',cur.id);const o=$('#schO').value.trim();if(!o){toast('Vul een omschrijving in.',true);return;}au.schades=au.schades||[];au.schades.push({datum:$('#schD').value||TODAY,omschrijving:o});save();openRecord('autos',au.id);toast('Schade toegevoegd');break;}
+  case 'fotoDel':cur.fotos.splice(+t.dataset.i,1);$('#fotoGal').innerHTML=fotoGal();break;
+  case 'periode':ui.periode=v;save();render();break;
+  case 'export':showExport();break;
+  case 'copy':case 'copyRep':{const el=a==='copy'?$('#csv'):$('#rep');const txt=el.value??el.textContent;try{navigator.clipboard.writeText(txt).then(()=>toast('Gekopieerd naar het klembord'),()=>toast('Kopiëren lukte niet automatisch. Selecteer de tekst en gebruik Ctrl+C.',true));}catch(err){toast('Kopiëren lukte niet automatisch. Selecteer de tekst en gebruik Ctrl+C.',true);}break;}
+  case 'web':webTest(v);break;
+  case 'reset':if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Zeker weten? Klik nogmaals';return;}state=seed();autoNotify();ui={...ui,filter:{},q:{},chRit:''};save();render();toast('Voorbeelddata hersteld');break;
+  case 'menu':$('#side').classList.toggle('open');break;
+  case 'ik':{syncIntake();const k=t.dataset.k;if(k==='onderwerp'&&ik.onderwerp!==v){['gewond','vinder','dier','levens','intern'].forEach(x=>delete ik[x]);}if(k==='gewond'){['vinder','dier','levens'].forEach(x=>delete ik[x]);}if(k==='dier')delete ik.levens;ik[k]=v;render();break;}
+  case 'ikPersoon':{syncIntake();ik.persoon=t.dataset.id;const p=find('personen',ik.persoon);if(p){ik.naam=p.naam;if(!ik.plaats&&plaatsBy(p.plaats))ik.plaats=p.plaats;}render();break;}
+  case 'ikCreate':ikCreate(t.dataset.org);break;
+  case 'ikReset':ik={};render();break;
+  case 'laag':ui.laag=v;save();render();break;
+  case 'extinfo':{const m=find('meldingen',t.dataset.id);toast(`${m.type} ${m.soort.toLowerCase()} in ${m.plaats}, gemeld bij ${org(m.org).naam}`);break;}
+  case 'dienst':openDienst(t.dataset.d,t.dataset.dd);break;
+  case 'dienstSave':dienstSave();break;
+  case 'week':ui.week=v==='0'?0:ui.week+(+v);render();break;
+  case 'chRit':ui.chRit=t.dataset.id;render();break;
+  case 'ritStart':ritStart(t.dataset.id);break;
+  case 'ritAfronden':ritAfronden(t.dataset.id);break;
+  case 'sigClear':initSig();break;
+  case 'chFotoDel':{const r=find('ritten',ui.chRit);r.fotos.splice(+t.dataset.i,1);save();render();break;}
+  case 'betaallink':betaallink(t.dataset.id);break;
+  case 'betaald':{const r=find('ritten',t.dataset.id);r.betaald=true;save();render();toast(`Rit ${r.id} staat op betaald`);break;}
+  case 'bericht':openBericht(t.dataset.id);break;
+  case 'lfilter':ui.lfilter=v;render();break;
+  case 'webL':ui.webLandelijk=v==='1';render();break;
+  case 'asUser':{if(!ui.realUser)ui.realUser=curUser()?.id||'';ui.user=t.dataset.id;ui.chRit='';save();closeDrawer();location.hash=view();render();toast(`Je bekijkt Dierennetwerk nu als ${curUser()?.naam||''}`);break;}
+  case 'ovrReset':{const p=find('vrijwilligers',t.dataset.id);delete state.rechten.overrides[p.id];rlog(`${p.naam}: afwijkingen gewist, volgt weer de rol`);save();rerender();toast('Afwijkingen gewist');break;}
+  case 'asBack':{ui.user=ui.realUser;ui.realUser='';ui.chRit='';save();location.hash='rechten';render();toast('Terug in je eigen account');break;}
+  case 'logout':logout();break;
+  case 'hulp':showHulp();break;
+  case 'contact':showContact();break;
+  case 'privacy':showPrivacy();break;
+  case 'vergeten':showVergeten();setTimeout(()=>$('#fgMail')?.focus(),80);break;
+  case 'vergetenSend':{const m=$('#fgMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('#fgOut').innerHTML='<p class="note crit">Vul een geldig e-mailadres in.</p>';$('#fgMail').focus();return;}$('#fgOut').innerHTML=`<p class="note ok">Als ${esc(m)} bij ons bekend is, ontvang je binnen een paar minuten een e-mail. In dit prototype wordt niets verstuurd.</p>`;$('#dFoot').innerHTML='<button class="btn" type="button" data-act="close">Sluiten</button>';break;}
+  case 'pwToggle':{const i=$('#lgPw');const sh=i.type==='password';i.type=sh?'text':'password';t.textContent=sh?'Verberg':'Toon';t.setAttribute('aria-pressed',sh);break;}
+  case 'demoFill':$('#lgMail').value=v;$('#lgPw').value='';$('#lgPw').focus();$('#lgErr').classList.remove('on');break;
+  case 'toRechten':ui.rUser=t.dataset.id;closeDrawer();location.hash='rechten';break;
+ }
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='selOrg'){ui.org=t.value;ui.user='';ui.filter={};ui.chRit='';ik={};save();closeDrawer();render();toast(`Je werkt nu als ${myOrg().naam}`);return;}
+ if(t.id==='selUser'){ui.user=t.value;ui.chRit='';save();closeDrawer();location.hash=view();render();toast(ui.user==='gemeente'?'Je bekijkt Dierennetwerk nu als gemeente':`Je bent nu ingelogd als ${curUser()?.naam||''}`);return;}
+ if(t.id==='selWho'){ui.gemeente=t.value;save();render();return;}
+ if(t.id==='chSel'){ui.chauffeur=t.value;ui.chRit='';save();render();return;}
+ if(t.id==='rUser'){ui.rUser=t.value;save();rerender();return;}
+ if(t.dataset&&t.dataset.perm){const[r,m]=t.dataset.perm.split('|');state.rechten.rollen[r][m]=t.value;rlog(`${r}: ${MODLABEL[m]} naar ${LVL[t.value]}`);save();rerender();toast('Rechten van de rol aangepast');return;}
+ if(t.dataset&&t.dataset.ovr){const[id,m]=t.dataset.ovr.split('|');const p=find('vrijwilligers',id);const o=state.rechten.overrides[id]=state.rechten.overrides[id]||{};if(t.value)o[m]=t.value;else delete o[m];if(!Object.keys(o).length)delete state.rechten.overrides[id];rlog(`${p.naam}: ${MODLABEL[m]} ${t.value?'naar '+LVL[t.value]:'volgt weer de rol'}`);save();rerender();toast('Rechten van de medewerker aangepast');return;}
+ if(t.dataset&&t.dataset.cfg){const[g,i,k]=t.dataset.cfg.split(':');state.cfg[g][+i][k]=t.checked;save();renderSide();toast('Instelling opgeslagen');return;}
+ if(t.id==='autoInf'){state.cfg.autoInformeren=t.checked;const n=autoNotify();save();toast(t.checked?`Automatisch informeren staat aan${n?`, ${n} bericht${n>1?'en':''} klaargezet`:''}`:'Automatisch informeren staat uit');return;}
+ if(t.id==='orgPc'){myOrg().postcodes=t.value;save();toast('Werkgebied opgeslagen');return;}
+ if(t.id==='kaartAnder'){ui.ander=t.checked;save();render();return;}
+ if(t.id==='rapGem'){ui.rapGem=t.value;$('#rep').textContent=kwartaalTekst(t.value);return;}
+ if(t.id==='ikPlaats'){syncIntake();render();$('#ikPlaats')?.focus();return;}
+ if(t.id==='f_fotos_in'){addPhotos(t.files,cur.fotos,()=>{$('#fotoGal').innerHTML=fotoGal();});t.value='';return;}
+ if(t.id==='chFoto'){const r=find('ritten',ui.chRit);r.fotos=r.fotos||[];const keep={chip:$('#chChip').value,aan:$('#chAan').value,not:$('#chNot').value,km:$('#chKm').value};
+  addPhotos(t.files,r.fotos,()=>{r.chip=digits(keep.chip);r.overdrachtAan=keep.aan;r.notitie=keep.not;save();render();$('#chKm').value=keep.km;toast('Foto toegevoegd');});return;}
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){const k=LISTVIEWS[view()];ui.q[k]=t.value;renderRows(k);}
+ else if(t.id==='bellerQ')$('#bellerOut').innerHTML=bellerHtml(t.value,false);
+ else if(t.id==='ikTel'){ik.tel=t.value;$('#ikBeller').innerHTML=bellerHtml(t.value,true);}
+ else if(t.id==='ikChip'){ik.chip=t.value;$('#ikChipInfo').innerHTML=chipInfo(t.value,'');$('#ikCheck').innerHTML=checkHtml();}
+ else if(t.id==='ikKleur'){ik.kleur=t.value;$('#ikCheck').innerHTML=checkHtml();}
+ else if(t.id==='f_chip')$('#f_chip_info').innerHTML=chipInfo(t.value,cur&&cur.id);
+ else if(t.id==='chChip')$('#chChipInfo').innerHTML=chipInfo(t.value,find('ritten',ui.chRit)?.dier);
+ else if(t.id==='pcCheck'){const d=t.value.replace(/\D/g,'');const o=d.length>=4?orgForPc(d):null;$('#pcOut').innerHTML=d.length<4?'<p class="hint">Typ de 4 cijfers van de postcode.</p>':o?`<p class="note ok">${esc(d.slice(0,4))} hoort bij <b>${esc(o.naam)}</b>, ${esc(o.telefoon)}.</p>`:`<p class="note warn">${esc(d.slice(0,4))} valt nog bij geen enkele aangesloten dierenambulance.</p>`;}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDefault();doLogin();}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#drawer').classList.contains('open'))closeDrawer();
+ if(e.key==='Enter'){const t=e.target;if(t.matches&&t.matches('tr[data-open],g[data-open]')){const i=t.dataset.open.indexOf(':');openRecord(t.dataset.open.slice(0,i),t.dataset.open.slice(i+1));}else if(t.matches&&t.matches('tr[data-act="bericht"]'))openBericht(t.dataset.id);}});
+$('#scrim').addEventListener('click',closeDrawer);
+$('#dClose').addEventListener('click',closeDrawer);
+window.addEventListener('hashchange',render);
+state=load();
+render();
+</script>
+</body>
+</html>
